@@ -1,3 +1,4 @@
+import pages from "@/config/pages";
 import useApiAction from "@/hooks/use-api-action";
 import api from "@/lib/api-client";
 import decisionLabels from "../decision-labels";
@@ -11,7 +12,7 @@ export default function useApproveTask({ id, title }: AgentTask) {
     run(() => api(`/tasks/${id}/approve`, { method: "POST", body }), {
       success: decisionLabels[body.kind].label,
       description: title,
-      redirectTo: "/",
+      redirectTo: pages.home.href,
     });
 
   return { decide, isPending };

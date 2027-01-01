@@ -1,0 +1,99 @@
+@utility text-display-2xl {
+  font-size: clamp(min(3.4rem, 13.6vw), 7.6vw, 9.5rem);
+  line-height: 0.94;
+  letter-spacing: -0.06em;
+  font-weight: 600;
+}
+
+@utility text-display-lg {
+  font-size: clamp(2.6rem, 6.2vw, 7.5rem);
+  line-height: 0.98;
+  letter-spacing: -0.05em;
+  font-weight: 600;
+}
+
+@utility text-display-md {
+  font-size: clamp(min(2.1rem, 8.7vw), 3.5vw, 4.4rem);
+  line-height: 1;
+  letter-spacing: -0.045em;
+  font-weight: 600;
+}
+
+:root {
+  --page-gutter: clamp(1.25rem, 6vw, 9rem);
+}
+
+@utility page-gutter {
+  padding-inline: var(--page-gutter);
+}
+
+/* Bening di puncak halaman. Digulir turun menyingkir, digulir naik kembali sebagai kaca supaya tetap terbaca.
+   Tanpa JS tidak menempel, jadi tidak pernah menimpa isi. */
+@utility header-surface {
+  @apply relative data-state:sticky data-state:top-0;
+  transition:
+    translate 0.45s cubic-bezier(0.16, 1, 0.3, 1),
+    background-color 0.3s;
+  &[data-state="hidden"],
+  &[data-state="shown"] {
+    @apply bg-background/75 backdrop-blur-xl;
+  }
+  &[data-over-hero]:not([data-state="top"]) {
+    @apply bg-card/70;
+  }
+  &[data-state="hidden"]:not(:has(:focus-visible)) {
+    translate: 0 -100%;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+  }
+}
+
+@utility film-grain {
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23n)'/%3E%3C/svg%3E");
+  mix-blend-mode: soft-light;
+  opacity: 0.45;
+}
+
+@utility slip-edge {
+  mask: conic-gradient(
+      from -45deg at bottom,
+      transparent,
+      black 1deg 89deg,
+      transparent 90deg
+    )
+    50% / 1.1rem 100%;
+}
+
+/* SplitText memotong baris, ruang ini menjaga kaki huruf g dan j tetap utuh. */
+.split-line {
+  padding-bottom: 0.14em;
+  margin-bottom: -0.14em;
+}
+
+@utility paper-settle {
+  @media (prefers-reduced-motion: no-preference) {
+    animation: paper-settle 0.9s cubic-bezier(0.16, 1, 0.3, 1) var(--delay, 0s)
+      both;
+  }
+}
+
+@utility line-rise {
+  @media (prefers-reduced-motion: no-preference) {
+    animation: line-rise 1s cubic-bezier(0.16, 1, 0.3, 1) var(--delay, 0s) both;
+  }
+}
+
+@keyframes paper-settle {
+  from {
+    opacity: 0;
+    translate: 0 2rem;
+    rotate: 3deg;
+  }
+}
+
+@keyframes line-rise {
+  from {
+    translate: 0 105%;
+  }
+}

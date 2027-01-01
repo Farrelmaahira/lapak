@@ -10,7 +10,7 @@ interface PageConfig {
 
 const pages = {
   home: {
-    href: "/",
+    href: "/dashboard",
     menu: "Beranda",
     title: "Halo, ini kabar usahamu",
     description: "Cek jualan hari ini dan hal yang perlu kamu putusin.",

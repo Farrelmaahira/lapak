@@ -10,6 +10,7 @@
 @import "./scroll-fade-x.css";
 @import "./scroll-fade-b.css";
 @import "./shimmer.css";
+@import "./landing.css";
 
 @custom-variant dark (&:is(.dark *));
 

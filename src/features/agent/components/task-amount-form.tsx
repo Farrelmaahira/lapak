@@ -2,6 +2,7 @@
 
 import AmountField from "@/components/molecules/amount-field";
 import FormActions from "@/components/molecules/form-actions";
+import pages from "@/config/pages";
 import useZodForm from "@/hooks/use-zod-form";
 import useApproveTask from "../hooks/useApproveTask";
 import { taskAmountSchema } from "../schema";
@@ -24,7 +25,7 @@ export default function TaskAmountForm({ task }: TaskAmountFormProps) {
         defaultValue={task.amount}
         errors={errors.amount}
       />
-      <FormActions label="Simpan dan setujui" isPending={isPending} cancelHref="/" />
+      <FormActions label="Simpan dan setujui" isPending={isPending} cancelHref={pages.home.href} />
     </form>
   );
 }

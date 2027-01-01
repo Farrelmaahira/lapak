@@ -1,6 +1,7 @@
 import Link from "next/link";
 import EmptyState from "@/components/molecules/empty-state";
 import buttonVariants from "@/components/ui/button/button-variants";
+import pages from "@/config/pages";
 
 export default function NotFound() {
   return (
@@ -10,7 +11,7 @@ export default function NotFound() {
         title="Nggak ketemu"
         description="Mungkin sudah dihapus atau sudah diputusin."
         action={
-          <Link href="/" className={buttonVariants()}>
+          <Link href={pages.home.href} className={buttonVariants()}>
             Ke Beranda
           </Link>
         }

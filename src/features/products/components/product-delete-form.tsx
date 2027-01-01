@@ -31,7 +31,12 @@ export default function ProductDeleteForm({ product }: ProductDeleteFormProps) {
           { label: "Omzet bulan ini", value: formatRupiah(product.revenue) },
         ]}
       />
-      <FormActions label="Hapus" isPending={isPending} cancelHref="/products" isDestructive />
+      <FormActions
+        label="Hapus"
+        isPending={isPending}
+        cancelHref="/products"
+        isDestructive
+      />
     </form>
   );
 }

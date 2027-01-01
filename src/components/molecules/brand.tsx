@@ -1,12 +1,13 @@
 import Link from "next/link";
 import Icons from "@/components/icons";
 import SidebarMenuButton from "@/components/ui/sidebar/sidebar-menu-button";
+import pages from "@/config/pages";
 
 export default function Brand() {
   return (
     <SidebarMenuButton
       size="lg"
-      render={<Link href="/" aria-label="LAPAK, ke beranda" />}
+      render={<Link href={pages.home.href} aria-label="LAPAK, ke beranda" />}
     >
       <div className="flex aspect-square size-10 shrink-0 items-center justify-center text-sidebar-foreground">
         <Icons.app className="size-8!" aria-hidden />

@@ -1,3 +1,4 @@
+import { Bot, TextAlignEnd } from "lucide-react";
 import {
   IconAlertTriangle,
   IconArrowUp,
@@ -54,9 +55,11 @@ const Icons = {
   help: IconHelpCircle,
   history: IconHistory,
   info: IconInfoCircle,
+  menu: TextAlignEnd,
   money: IconCash,
   product: IconBox,
   report: IconChartBar,
+  robot: Bot,
   search: IconSearch,
   send: IconArrowUp,
   slash: IconSlash,
