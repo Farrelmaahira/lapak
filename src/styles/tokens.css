@@ -1,0 +1,17 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "./theme-light.css";
+@import "./theme-dark.css";
+@import "./theme-map.css";
+@import "./base.css";
+@import "./surfaces.css";
+@import "./motion.css";
+@import "./scroll-fade.css";
+@import "./scroll-fade-x.css";
+@import "./scroll-fade-b.css";
+@import "./shimmer.css";
+
+@custom-variant dark (&:is(.dark *));
+
+@custom-variant data-horizontal (&[data-orientation="horizontal"]);
+@custom-variant data-vertical (&[data-orientation="vertical"]);

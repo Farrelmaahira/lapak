@@ -1,0 +1,18 @@
+import * as React from "react";
+import cn from "@/lib/cn";
+
+interface AttachmentDescriptionProps extends React.ComponentProps<"span"> {}
+
+export default function AttachmentDescription({ className, ...props }: AttachmentDescriptionProps) {
+  return (
+    <span
+      data-slot="attachment-description"
+      className={cn(
+        "mt-0.5 block min-w-0 truncate text-xs text-muted-foreground group-data-[state=error]/attachment:text-destructive/80",
+        "max-w-full",
+        className,
+      )}
+      {...props}
+    />
+  );
+}
