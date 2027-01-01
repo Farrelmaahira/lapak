@@ -7,7 +7,12 @@ export default function useDeleteProduct({ id, name }: Product) {
 
   const remove = () =>
     run(() => api(`/products/${id}`, { method: "DELETE" }), {
-      success: `${name} dihapus`,
+      success: {
+        illustration: "zombieing",
+        title: "Dagangan dihapus",
+        description: `${name} sudah keluar dari daftar daganganmu.`,
+      },
+      failure: "Dagangan gagal dihapus",
       redirectTo: "/products",
     });
 

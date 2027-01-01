@@ -1,5 +1,5 @@
 import Image from "next/image";
-import Icons from "@/components/icons";
+import LogoMark from "@/components/atoms/logo-mark";
 import type { Sale } from "@/features/sales/schema";
 import formatRupiah from "@/lib/format";
 import findMenuPhoto from "../data/find-menu-photo";
@@ -26,7 +26,7 @@ export default function SaleItem({ sale }: SaleItemProps) {
         />
       ) : (
         <span className="grid size-[3em] shrink-0 place-items-center rounded-[0.8em] bg-muted">
-          <Icons.app className="size-[1.5em]" aria-hidden />
+          <LogoMark className="size-[1.4em]" />
         </span>
       )}
       <span className="min-w-0 flex-1">

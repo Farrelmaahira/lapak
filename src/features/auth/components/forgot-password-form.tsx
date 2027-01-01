@@ -13,7 +13,7 @@ export default function ForgotPasswordForm() {
     return (
       <IllustratedMessage
         heading="h1"
-        illustration="reading"
+        illustration="running"
         title="Cek email kamu"
         description="Kalau emailnya terdaftar, link sudah dikirim."
         action={<TextLink href="/login">Kembali ke halaman masuk</TextLink>}

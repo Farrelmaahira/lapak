@@ -1,5 +1,5 @@
 import Link from "next/link";
-import Icons from "@/components/icons";
+import LogoMark from "@/components/atoms/logo-mark";
 import SidebarMenuButton from "@/components/ui/sidebar/sidebar-menu-button";
 import pages from "@/config/pages";
 
@@ -10,10 +10,10 @@ export default function Brand() {
       render={<Link href={pages.home.href} aria-label="LAPAK, ke beranda" />}
     >
       <div className="flex aspect-square size-10 shrink-0 items-center justify-center text-sidebar-foreground">
-        <Icons.app className="size-8!" aria-hidden />
+        <LogoMark className="size-7!" />
       </div>
       <span className="flex-1 truncate text-lg font-semibold group-data-[collapsible=icon]:hidden">
-        LAPAK
+        lapak
       </span>
     </SidebarMenuButton>
   );

@@ -1,6 +1,6 @@
 import { gsap } from "./gsap";
 
-/** Tugas agen awalnya satu tumpukan, lalu terbagi satu per satu saat digulir. */
+/** Tugas agent awalnya satu tumpukan, lalu terbagi satu per satu saat digulir. */
 export default function fanDeck() {
   const deck = document.querySelector<HTMLElement>("[data-deck]");
   if (!deck) return;

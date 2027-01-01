@@ -1,6 +1,7 @@
 import HorizontalBarChart from "@/components/charts/horizontal-bar-chart";
 import SectionCard from "@/components/molecules/section-card";
 import type { Product } from "../schema";
+import ProductEmpty from "./product-empty";
 
 const SERIES = [
   { key: "previous", label: "Bulan lalu", color: "var(--chart-2)" },
@@ -14,6 +15,7 @@ interface TopProductsChartProps {
 }
 
 export default function TopProductsChart({ products }: TopProductsChartProps) {
+  if (products.length === 0) return <ProductEmpty />;
   const data = products
     .toSorted((a, b) => b.revenue - a.revenue)
     .slice(0, TOP)

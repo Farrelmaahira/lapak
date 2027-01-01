@@ -13,7 +13,7 @@ export default function OnboardingForm() {
     return (
       <IllustratedMessage
         heading="h1"
-        illustration="owner-selling"
+        illustration="coffee"
         title="Usahamu sudah terdaftar"
         description="Data usaha sudah tersimpan dan siap dipakai."
         action={<TextLink href={pages.home.href}>Ke dashboard</TextLink>}

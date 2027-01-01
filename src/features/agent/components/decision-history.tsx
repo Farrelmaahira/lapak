@@ -1,3 +1,4 @@
+import EmptyState from "@/components/molecules/empty-state";
 import Tabs from "@/components/ui/tabs/tabs";
 import TabsContent from "@/components/ui/tabs/tabs-content";
 import TabsList from "@/components/ui/tabs/tabs-list";
@@ -11,6 +12,15 @@ interface DecisionHistoryProps {
 }
 
 export default function DecisionHistory({ decisions }: DecisionHistoryProps) {
+  if (decisions.length === 0) {
+    return (
+      <EmptyState
+        illustration="meditating"
+        title="Belum ada riwayat"
+        description="Tugas yang sudah kamu putuskan tercatat di sini."
+      />
+    );
+  }
   const tabs = [
     { value: "all", label: "Semua", rows: decisions },
     ...Object.entries(decisionLabels).map(([kind, { label }]) => ({
@@ -28,9 +38,17 @@ export default function DecisionHistory({ decisions }: DecisionHistoryProps) {
           </TabsTrigger>
         ))}
       </TabsList>
-      {tabs.map(({ value, rows }) => (
+      {tabs.map(({ value, label, rows }) => (
         <TabsContent key={value} value={value}>
-          <DecisionTable decisions={rows} />
+          {rows.length > 0 ? (
+            <DecisionTable decisions={rows} />
+          ) : (
+            <EmptyState
+              illustration="float"
+              title={`Belum ada yang ${label.toLowerCase()}`}
+              description="Coba lihat kelompok lainnya."
+            />
+          )}
         </TabsContent>
       ))}
     </Tabs>

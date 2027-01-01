@@ -4,7 +4,6 @@ import {
   IconArrowUp,
   IconBox,
   IconBrightness,
-  IconBuildingStore,
   IconCalendar,
   IconCash,
   IconChartBar,
@@ -38,7 +37,6 @@ import {
 
 const Icons = {
   add: IconPlus,
-  app: IconBuildingStore,
   brightness: IconBrightness,
   business: IconUser,
   calendar: IconCalendar,

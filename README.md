@@ -30,7 +30,7 @@ Prisma ditahan di v7 karena Better Auth belum mendukung v8.
 
 ## Panduan front-end
 
-Berlaku untuk siapa pun yang menulis UI di repo ini, termasuk agen AI. Kode lama yang belum sesuai dirapikan saat file itu disentuh.
+Berlaku untuk siapa pun yang menulis UI di repo ini, termasuk agent AI. Kode lama yang belum sesuai dirapikan saat file itu disentuh.
 
 ### Aturan inti
 
@@ -50,7 +50,7 @@ src/
 ├─ app/                 Rute. Mengambil data dan menyusun halaman, tanpa logika
 ├─ components/
 │  ├─ ui/               Elemen dasar: Button, Card, Skeleton, Table
-│  ├─ atoms/            Bagian terkecil khas LAPAK: StatusBadge, Photo, Peep
+│  ├─ atoms/            Bagian terkecil khas LAPAK: StatusBadge, Photo, Doodle
 │  ├─ molecules/        Gabungan kecil: TextField, SectionCard, EmptyState
 │  ├─ charts/           Grafik
 │  ├─ organisms/        Header dan sidebar
@@ -117,7 +117,8 @@ Yang sudah tersedia:
 | Tabel berhalaman | `molecules/paginated-table` |
 | Skeleton | `molecules/table-skeleton`, `form-skeleton`, `field-skeleton` |
 | Keadaan kosong di dashboard | `molecules/empty-state` |
-| Pesan dengan ilustrasi | `molecules/illustrated-message` |
+| Pesan dengan ilustrasi | `molecules/illustrated-message`, adegannya dari `atoms/doodle` |
+| Kabar hasil aksi | `molecules/show-action-toast`, sudah dipanggil `use-api-action` |
 | Form bertahap | `features/wizard` |
 | Ikon | `components/icons` |
 
@@ -142,7 +143,7 @@ export default function useSalesRange(days: DailySale[], months: number) {
 | --- | --- |
 | `use-zod-form` | Validasi form dan galat per kolom |
 | `use-submit` | Mengirim form, galat tampil di form |
-| `use-api-action` | Menjalankan aksi, hasil tampil sebagai toast |
+| `use-api-action` | Menjalankan aksi. Hasilnya tampil sebagai toast berisi ilustrasi, judul, dan penjelasan |
 | `use-is-mobile` | Logika yang berbeda di HP. Untuk tampilan, pakai breakpoint CSS |
 
 Panggil API dari browser lewat `lib/api-client`, jangan `fetch` langsung. Validasi di browser hanya untuk kenyamanan, jadi server wajib memvalidasi ulang dengan skema yang sama.
@@ -247,4 +248,4 @@ Hitungan, skema, dan percabangan di `domain/` atau `lib/` wajib punya tes di seb
 
 ---
 
-Panduan front-end diadaptasi dari agen "Frontend Developer" milik Agency Agents.
+Panduan front-end diadaptasi dari agent "Frontend Developer" milik Agency Agents.
