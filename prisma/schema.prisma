@@ -18,6 +18,9 @@ model User {
   updatedAt     DateTime  @updatedAt
   sessions      Session[]
   accounts      Account[]
+  business      Business?
+
+  termsAcceptedAt DateTime?
 
   @@unique([email])
   @@map("user")
@@ -69,4 +72,43 @@ model Verification {
 
   @@index([identifier])
   @@map("verification")
+}
+
+/// Dipakai Better Auth untuk membatasi percobaan masuk, daftar, dan reset.
+model RateLimit {
+  id          String @id
+  key         String @unique
+  count       Int
+  lastRequest BigInt
+
+  @@map("rate_limit")
+}
+
+model Business {
+  id            String    @id @default(cuid())
+  userId        String    @unique
+  user          User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  name          String
+  fnbType       String
+  legalForm     String
+  /// Kode kota Kemendagri, misalnya 32.73.
+  cityId        String
+  city          String
+  province      String
+  address       String
+  nib           String
+  npwp          String
+  revenueRange  String
+  hasEmployees  Boolean
+  employeeCount Int?
+  pbjtStatus    String
+  deedNumber    String?
+  deedDate      DateTime? @db.Date
+  notaryName    String?
+  decreeNumber  String?
+  decreeDate    DateTime? @db.Date
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  @@map("business")
 }

@@ -4,10 +4,8 @@ import FormActions from "@/components/molecules/form-actions";
 import SectionCard from "@/components/molecules/section-card";
 import TextField from "@/components/molecules/text-field";
 import FieldGroup from "@/components/ui/field/field-group";
-import useApiAction from "@/hooks/use-api-action";
-import useZodForm from "@/hooks/use-zod-form";
-import api from "@/lib/api-client";
-import { businessFormSchema, type Business } from "../schema";
+import useBusinessForm from "../hooks/use-business-form";
+import type { Business } from "../schema";
 import BusinessTypeField from "./business-type-field";
 
 interface BusinessFormProps {
@@ -15,10 +13,7 @@ interface BusinessFormProps {
 }
 
 export default function BusinessForm({ business }: BusinessFormProps) {
-  const { run, isPending } = useApiAction();
-  const { errors, onSubmit } = useZodForm(businessFormSchema, (body) =>
-    run(() => api("/business", { method: "PUT", body }), { success: "Profil usaha disimpan" }),
-  );
+  const { errors, isPending, onSubmit } = useBusinessForm();
   return (
     <SectionCard title="Profil usaha" description="Dipakai untuk menghitung pajak dan mengisi SPT">
       <form onSubmit={onSubmit} noValidate>

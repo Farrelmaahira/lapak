@@ -3,7 +3,7 @@ import PageTemplate from "@/components/templates/page-template";
 import CumulativeOmzetChart from "@/features/tax/components/cumulative-omzet-chart";
 import DepositTimeline from "@/features/tax/components/deposit-timeline";
 import OmzetLimits from "@/features/tax/components/omzet-limits";
-import TaxSummary from "@/features/tax/components/TaxSummary";
+import TaxSummary from "@/features/tax/components/tax-summary";
 import getTax from "@/features/tax/server/tax.service";
 
 export const metadata: Metadata = { title: "Pajak" };

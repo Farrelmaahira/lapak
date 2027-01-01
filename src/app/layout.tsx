@@ -13,7 +13,7 @@ const jetBrainsMono = JetBrains_Mono({
 export const metadata: Metadata = {
   metadataBase: new URL(process.env.BETTER_AUTH_URL ?? "http://localhost:3000"),
   title: { default: "Lapak", template: "%s | Lapak" },
-  description: "Dashboard penjualan dan pajak untuk UMKM",
+  description: "Laporan Pajak dan Kasir",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

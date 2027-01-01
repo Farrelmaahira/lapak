@@ -1,14 +1,17 @@
 import type { Metadata } from "next";
+import { Suspense } from "react";
 import PageTemplate from "@/components/templates/page-template";
-import BusinessForm from "@/features/business/components/business-form";
-import getBusiness from "@/features/business/server/business.service";
+import BusinessFormSkeleton from "@/features/business/components/business-form-skeleton";
+import BusinessSection from "@/features/business/components/business-section";
 
 export const metadata: Metadata = { title: "Usahaku" };
 
-export default async function BusinessPage() {
+export default function BusinessPage() {
   return (
     <PageTemplate page="business">
-      <BusinessForm business={await getBusiness()} />
+      <Suspense fallback={<BusinessFormSkeleton />}>
+        <BusinessSection />
+      </Suspense>
     </PageTemplate>
   );
 }

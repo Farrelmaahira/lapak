@@ -11,7 +11,7 @@ export default function ProductList({ products }: ProductListProps) {
   if (products.length === 0) {
     return (
       <EmptyState
-        icon="product"
+        illustration="owner-selling"
         title="Belum ada dagangan"
         description="Tambah satu dulu biar bisa dijual."
       />

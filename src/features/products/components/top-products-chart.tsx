@@ -23,7 +23,10 @@ export default function TopProductsChart({ products }: TopProductsChartProps) {
       current: revenue,
     }));
   return (
-    <SectionCard title="Paling laku" description={`${TOP} dagangan dengan omzet terbesar`}>
+    <SectionCard
+      title="Paling laku"
+      description={`${TOP} dagangan dengan omzet terbesar`}
+    >
       <HorizontalBarChart data={data} series={SERIES} />
     </SectionCard>
   );

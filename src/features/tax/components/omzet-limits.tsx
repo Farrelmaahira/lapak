@@ -1,6 +1,6 @@
 import { PKP_LIMIT, PPH_FREE_LIMIT } from "../constants";
 import type { TaxData } from "../types";
-import OmzetProgress from "./OmzetProgress";
+import OmzetProgress from "./omzet-progress";
 
 interface OmzetLimitsProps {
   omzet: TaxData["omzet"];

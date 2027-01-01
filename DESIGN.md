@@ -45,6 +45,15 @@ Landing page ini memperluas identitas dashboard. Token warna, font, radius, dan 
 - **Mockup:** `public/mockups`. Layar di `ponsel-di-tangan.webp` menyatu dengan fotonya, jadi buat ulang kalau angka contoh berubah.
 - **Gerak:** intro hero memakai CSS supaya tampil tanpa JavaScript. Sisanya GSAP dengan satu jam, dan Lenis ikut ticker GSAP. Target GSAP jangan satu elemen dengan `paper-settle`.
 
+## Masuk dan daftar
+
+- `/login` dan `/register` dibagi dua lewat `(auth)/layout.tsx`: panel foto di kiri, form di kanan di atas putih polos.
+- Panel (`auth-showcase.tsx`): foto resto digelapkan (`public/photos/resto.jpg`, Unsplash), logo putih di kiri atas, badge Bendahara di kanan atas, tangan memegang HP dari hero, judul besar di bawah. Di bawah `lg` panel pindah ke atas form tanpa tangan, selebar layar, dan lembar putih form naik menimpa foto dengan sudut atas membulat.
+- Judul polos tanpa blok highlight.
+- Kolom isian abu tanpa garis, tombol hitam selebar form. Galat tampil di form, bukan toast.
+- Form panjang memakai `features/wizard`: paling banyak tiga isian per langkah, bilah kuning untuk kemajuan. Langkah legalitas hanya muncul untuk badan usaha.
+- Keadaan kosong dan pesan selesai memakai `illustrated-message.tsx`: orang Open Peeps di lingkaran kuning, judul di tengah, penjelasan di bawahnya.
+
 ## Batas klaim
 
 - Semua angka diambil dari `src/dummy`. Label "Contoh data" sengaja dihapus atas permintaan pemilik.

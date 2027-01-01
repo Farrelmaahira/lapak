@@ -8,7 +8,7 @@ import MessageScrollerButton from "@/components/ui/message-scroller/message-scro
 import MessageScrollerContent from "@/components/ui/message-scroller/message-scroller-content";
 import MessageScrollerProvider from "@/components/ui/message-scroller/message-scroller-provider";
 import MessageScrollerViewport from "@/components/ui/message-scroller/message-scroller-viewport";
-import useChat from "../hooks/useChat";
+import useChat from "../hooks/use-chat";
 import ChatBubble from "./chat-bubble";
 import ChatInput from "./chat-input";
 

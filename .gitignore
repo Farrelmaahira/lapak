@@ -46,3 +46,6 @@ next-env.d.ts
 
 # referensi UI, repo git terpisah
 /gridshift
+
+# email contoh saat development
+/.mail

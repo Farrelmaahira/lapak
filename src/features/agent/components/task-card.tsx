@@ -11,7 +11,7 @@ import CardDescription from "@/components/ui/card/card-description";
 import CardHeader from "@/components/ui/card/card-header";
 import CardTitle from "@/components/ui/card/card-title";
 import formatRupiah from "@/lib/format";
-import useApproveTask from "../hooks/useApproveTask";
+import useApproveTask from "../hooks/use-approve-task";
 import type { AgentTask } from "../types";
 
 interface TaskCardProps {

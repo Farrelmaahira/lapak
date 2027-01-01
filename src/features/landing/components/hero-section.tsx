@@ -2,11 +2,10 @@ import Image from "next/image";
 import Icons from "@/components/icons";
 import CircleLink from "@/components/molecules/circle-link";
 import { DEMO_HREF } from "../data/links";
+import delayStyle from "../motion/delay-style";
 import HeroObjects from "./hero-objects";
 
 const LINE = "block overflow-clip pb-[0.22em]";
-const wait = (seconds: number) =>
-  ({ "--delay": `${seconds}s` }) as React.CSSProperties;
 
 export default function HeroSection() {
   return (
@@ -26,7 +25,7 @@ export default function HeroSection() {
             <span className="line-rise block">Hitung pajak usaha </span>
           </span>
           <span className={LINE}>
-            <span className="line-rise block" style={wait(0.09)}>
+            <span className="line-rise block" style={delayStyle(0.09)}>
               <span className="inline-block rounded-[0.18em] bg-black px-[0.14em] pb-[0.1em] text-chart-1">
                 tanpa sakit kepala.
               </span>
@@ -52,7 +51,7 @@ export default function HeroSection() {
             preload
             sizes="(min-width: 1024px) 52vw, 112vw"
             className="paper-settle h-auto w-full"
-            style={wait(0.1)}
+            style={delayStyle(0.1)}
           />
         </div>
         <HeroObjects />
