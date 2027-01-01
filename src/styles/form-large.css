@@ -1,0 +1,16 @@
+/* Kolom isian besar tanpa garis untuk masuk, daftar, dan data usaha. */
+@utility form-large {
+  & :is([data-slot="input"], [data-slot="select-trigger"], [data-slot="input-group"]) {
+    @apply h-14 rounded-2xl border-transparent bg-secondary;
+  }
+  & :is([data-slot="input"], [data-slot="select-trigger"], [data-slot="input-group-control"]) {
+    @apply pl-5 text-base text-foreground data-placeholder:text-muted-foreground;
+  }
+  & [data-slot="input-group"] {
+    @apply bevel-pressed pr-2;
+  }
+  & [data-slot="field-label"],
+  & [data-slot="choice-label"] {
+    @apply text-base;
+  }
+}

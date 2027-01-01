@@ -9,26 +9,15 @@ import FieldDescription from "@/components/ui/field/field-description";
 import FieldGroup from "@/components/ui/field/field-group";
 import FieldLabel from "@/components/ui/field/field-label";
 import Switch from "@/components/ui/switch/switch";
-import useApiAction from "@/hooks/use-api-action";
-import useZodForm from "@/hooks/use-zod-form";
-import api from "@/lib/api-client";
-import { productFormSchema, type Product } from "../schema";
+import useProductForm from "../hooks/use-product-form";
+import type { Product } from "../schema";
 
 interface ProductFormProps {
   product?: Product;
 }
 
 export default function ProductForm({ product }: ProductFormProps) {
-  const { run, isPending } = useApiAction();
-  const { errors, onSubmit } = useZodForm(productFormSchema, (body) =>
-    run(
-      () =>
-        product
-          ? api(`/products/${product.id}`, { method: "PUT", body })
-          : api("/products", { method: "POST", body }),
-      { success: `${body.name} disimpan`, redirectTo: "/products" },
-    ),
-  );
+  const { errors, isPending, onSubmit } = useProductForm(product);
   return (
     <form onSubmit={onSubmit} noValidate>
       <FieldGroup className="grid gap-5 md:grid-cols-2">

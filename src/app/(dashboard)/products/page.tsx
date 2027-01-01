@@ -1,14 +1,15 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { Suspense } from "react";
 import Icons from "@/components/icons";
 import PageTemplate from "@/components/templates/page-template";
 import buttonVariants from "@/components/ui/button/button-variants";
-import ProductList from "@/features/products/components/product-list";
-import getProducts from "@/features/products/server/products.service";
+import ProductListSkeleton from "@/features/products/components/product-list-skeleton";
+import ProductSection from "@/features/products/components/product-section";
 
 export const metadata: Metadata = { title: "Menu" };
 
-export default async function ProductsPage() {
+export default function ProductsPage() {
   return (
     <PageTemplate
       page="products"
@@ -18,7 +19,9 @@ export default async function ProductsPage() {
         </Link>
       }
     >
-      <ProductList products={await getProducts()} />
+      <Suspense fallback={<ProductListSkeleton />}>
+        <ProductSection />
+      </Suspense>
     </PageTemplate>
   );
 }

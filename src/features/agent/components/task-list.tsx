@@ -1,6 +1,6 @@
 import EmptyState from "@/components/molecules/empty-state";
 import type { AgentTask } from "../types";
-import TaskCard from "./TaskCard";
+import TaskCard from "./task-card";
 
 interface TaskListProps {
   tasks: AgentTask[];
@@ -10,7 +10,7 @@ export default function TaskList({ tasks }: TaskListProps) {
   if (tasks.length === 0) {
     return (
       <EmptyState
-        icon="check"
+        illustration="reading"
         title="Beres semua"
         description="Belum ada hal baru yang perlu diputusin."
       />

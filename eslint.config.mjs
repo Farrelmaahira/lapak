@@ -5,6 +5,10 @@ import nextTs from "eslint-config-next/typescript";
 const topLevelFunction =
   ":matches(FunctionDeclaration, ExportDefaultDeclaration:has(> FunctionDeclaration), ExportNamedDeclaration:has(> FunctionDeclaration))";
 
+const topLevelArrow =
+  ":matches(VariableDeclaration[declarations.0.init.type='ArrowFunctionExpression'], ExportNamedDeclaration[declaration.declarations.0.init.type='ArrowFunctionExpression'])";
+const anyFunction = `:matches(${topLevelFunction}, ${topLevelArrow})`;
+
 const eslintConfig = defineConfig([
   ...nextVitals,
   ...nextTs,
@@ -27,6 +31,20 @@ const eslintConfig = defineConfig([
       "@typescript-eslint/no-unused-vars": [
         "warn",
         { varsIgnorePattern: "^_", destructuredArrayIgnorePattern: "^_", argsIgnorePattern: "^_" },
+      ],
+    },
+  },
+  {
+    // Front-end: arrow function di tingkat atas ikut dihitung sebagai fungsi.
+    files: ["src/**/*.{ts,tsx}"],
+    ignores: ["src/app/api/**", "src/**/server/**", "src/lib/auth/**", "src/**/*.test.ts"],
+    rules: {
+      "no-restricted-syntax": [
+        "error",
+        {
+          selector: `Program > ${anyFunction} ~ ${anyFunction}`,
+          message: "Satu file hanya boleh berisi satu fungsi.",
+        },
       ],
     },
   },

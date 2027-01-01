@@ -16,6 +16,14 @@ interface StatusBadgeProps {
   className?: string;
 }
 
-export default function StatusBadge({ tone, children, className }: StatusBadgeProps) {
-  return <Badge className={cn("h-7 px-3 text-sm", TONES[tone], className)}>{children}</Badge>;
+export default function StatusBadge({
+  tone,
+  children,
+  className,
+}: StatusBadgeProps) {
+  return (
+    <Badge className={cn("h-7 px-3 text-sm", TONES[tone], className)}>
+      {children}
+    </Badge>
+  );
 }

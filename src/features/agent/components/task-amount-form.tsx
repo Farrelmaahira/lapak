@@ -4,7 +4,7 @@ import AmountField from "@/components/molecules/amount-field";
 import FormActions from "@/components/molecules/form-actions";
 import pages from "@/config/pages";
 import useZodForm from "@/hooks/use-zod-form";
-import useApproveTask from "../hooks/useApproveTask";
+import useApproveTask from "../hooks/use-approve-task";
 import { taskAmountSchema } from "../schema";
 import type { AgentTask } from "../types";
 

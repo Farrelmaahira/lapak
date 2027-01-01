@@ -2,9 +2,8 @@
 
 import DetailList from "@/components/molecules/detail-list";
 import FormActions from "@/components/molecules/form-actions";
-import useApiAction from "@/hooks/use-api-action";
-import api from "@/lib/api-client";
 import formatRupiah from "@/lib/format";
+import useDeleteProduct from "../hooks/use-delete-product";
 import type { Product } from "../schema";
 
 interface ProductDeleteFormProps {
@@ -12,15 +11,12 @@ interface ProductDeleteFormProps {
 }
 
 export default function ProductDeleteForm({ product }: ProductDeleteFormProps) {
-  const { run, isPending } = useApiAction();
+  const { remove, isPending } = useDeleteProduct(product);
   return (
     <form
       onSubmit={(event) => {
         event.preventDefault();
-        run(() => api(`/products/${product.id}`, { method: "DELETE" }), {
-          success: `${product.name} dihapus`,
-          redirectTo: "/products",
-        });
+        remove();
       }}
     >
       <DetailList

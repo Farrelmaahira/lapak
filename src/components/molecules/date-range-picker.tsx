@@ -1,7 +1,5 @@
 "use client";
 
-import { useState } from "react";
-import type { DateRange as PickedRange } from "react-day-picker";
 import { id } from "react-day-picker/locale/id";
 import Icons from "@/components/icons";
 import Button from "@/components/ui/button/button";
@@ -9,14 +7,13 @@ import Calendar from "@/components/ui/calendar/calendar";
 import Popover from "@/components/ui/popover/popover";
 import PopoverContent from "@/components/ui/popover/popover-content";
 import PopoverTrigger from "@/components/ui/popover/popover-trigger";
+import useDateRangePicker from "@/hooks/use-date-range-picker";
 import type { DateRange } from "@/lib/date-range";
 
 const label = new Intl.DateTimeFormat("id-ID", {
   dateStyle: "medium",
   timeZone: "UTC",
 });
-
-const iso = new Intl.DateTimeFormat("sv-SE");
 
 interface DateRangePickerProps {
   value: DateRange;
@@ -29,8 +26,7 @@ export default function DateRangePicker({
   limit,
   onChange,
 }: DateRangePickerProps) {
-  const [isOpen, setIsOpen] = useState(false);
-  const [draft, setDraft] = useState<PickedRange>();
+  const { isOpen, draft, pick, toggle } = useDateRangePicker(onChange);
   const [from, to, first, last] = [
     value.from,
     value.to,
@@ -38,21 +34,8 @@ export default function DateRangePicker({
     limit.to,
   ].map((date) => new Date(`${date}T00:00`));
 
-  const pick = (picked: PickedRange) => {
-    setDraft(picked);
-    if (!picked.from || !picked.to) return;
-    onChange({ from: iso.format(picked.from), to: iso.format(picked.to) });
-    setIsOpen(false);
-  };
-
   return (
-    <Popover
-      open={isOpen}
-      onOpenChange={(open) => {
-        setDraft(undefined);
-        setIsOpen(open);
-      }}
-    >
+    <Popover open={isOpen} onOpenChange={toggle}>
       <PopoverTrigger
         render={<Button variant="outline" className="h-11 max-sm:w-full" />}
       >

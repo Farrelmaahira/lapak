@@ -17,7 +17,7 @@ import faqs from "@/features/landing/data/faqs";
 import getSales from "@/features/sales/server/sales.service";
 import getTax from "@/features/tax/server/tax.service";
 
-const title = "LAPAK | Catat jualan dan hitung pajak UMKM";
+const title = "LAPAK | Laporan Pajak dan Kasir";
 const description =
   "Hitung pajak usaha tanpa sakit kepala. Catat penjualan, lalu periksa draf pajak yang disusun Bendahara AI.";
 
