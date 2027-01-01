@@ -10,7 +10,7 @@ export default function TaskList({ tasks }: TaskListProps) {
   if (tasks.length === 0) {
     return (
       <EmptyState
-        illustration="reading"
+        illustration="chilling"
         title="Beres semua"
         description="Belum ada hal baru yang perlu diputusin."
       />

@@ -30,7 +30,7 @@ export default function RegisterForm() {
     return (
       <IllustratedMessage
         heading="h1"
-        illustration="reading"
+        illustration="running"
         title="Cek email kamu"
         description="Buka link di email untuk mengaktifkan akun, lalu lanjut isi data usaha."
       />

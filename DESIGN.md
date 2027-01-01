@@ -33,10 +33,12 @@ Landing page ini memperluas identitas dashboard. Token warna, font, radius, dan 
 - **Bendahara:** nama bot AI LAPAK. Diperkenalkan lewat badge robot di atas judul hero, lalu disebut di subjudul dan kartu fitur. Selalu sebut dia menyiapkan draf, bukan membayar atau melapor.
 - **Tanpa garis.** Pemisahan memakai jarak dan blok solid.
 - **Tema:** selalu terang.
+- **Logo:** `atoms/logo-mark.tsx` dari `public/logo`, warnanya ikut latar. Tulisannya "lapak", huruf kecil, Inter semibold. Kalau logonya berubah, ambil ulang mockup laptop, `opengraph-image.png`, dan `favicon.ico`.
 - **Huruf:** Inter, skala `text-display-*`.
 - **Copy:** judul paling banyak dua baris, baris panjang di atas dan pendek di bawah. Penjelas paling banyak dua kalimat pendek.
 - **Tombol utama:** `molecules/circle-link.tsx`. Header dan menu HP memakai `arrow-link.tsx`.
-- **Ilustrasi orang:** Open Peeps (CC0) di `public/peeps`.
+- **Ilustrasi orang di landing:** Open Peeps (CC0) di `public/peeps`.
+- **Ilustrasi pesan dan toast:** Open Doodles (CC0) di `public/doodles`, lewat `atoms/doodle.tsx`. Aksennya diputihkan dan kulitnya tembus, jadi selalu di lingkaran kuning.
 - **Objek 3D:** `koin`, `berkas`, dan `lembar` dari 3dicons (CC0 menurut pembuatnya) di `public/objek`, lewat `atoms/cutout.tsx`. Berkas dan lembar diwarnai ulang jadi biru dan putih.
 - **Aset baru:** cari yang CC0. File gratis di Figma Community umumnya CC BY dan wajib kredit, sedangkan halaman ini sengaja tanpa kredit.
 - **Navbar:** bening di puncak, menyingkir saat turun, kembali sebagai kaca saat naik.
@@ -52,7 +54,7 @@ Landing page ini memperluas identitas dashboard. Token warna, font, radius, dan 
 - Judul polos tanpa blok highlight.
 - Kolom isian abu tanpa garis, tombol hitam selebar form. Galat tampil di form, bukan toast.
 - Form panjang memakai `features/wizard`: paling banyak tiga isian per langkah, bilah kuning untuk kemajuan. Langkah legalitas hanya muncul untuk badan usaha.
-- Keadaan kosong dan pesan selesai memakai `illustrated-message.tsx`: orang Open Peeps di lingkaran kuning, judul di tengah, penjelasan di bawahnya.
+- Keadaan kosong dan pesan selesai memakai `illustrated-message.tsx`: adegan di lingkaran kuning, judul besar di tengah, penjelasan di bawahnya. Toast memakai susunan yang sama, lebih besar, dan muncul di tengah layar. Pilih adegan yang cocok dengan pesannya, misalnya `unboxing` untuk daftar kosong dan `clumsy` untuk gagal.
 
 ## Batas klaim
 

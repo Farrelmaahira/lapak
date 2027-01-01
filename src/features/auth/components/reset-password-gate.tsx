@@ -13,7 +13,7 @@ export default async function ResetPasswordGate({ searchParams }: ResetPasswordG
   return (
     <IllustratedMessage
       heading="h1"
-      illustration="shrugging"
+      illustration="float"
       title="Link ini sudah tidak berlaku"
       description="Mungkin sudah dipakai atau lewat 1 jam."
       action={<TextLink href="/forgot-password">Minta link baru</TextLink>}

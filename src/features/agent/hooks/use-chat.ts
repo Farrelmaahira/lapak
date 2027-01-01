@@ -2,16 +2,10 @@ import { useState } from "react";
 import type { ChatMessage } from "../types";
 
 const FALLBACK =
-  "Agen belum tersambung, jadi aku baru bisa jawab pertanyaan contoh di bawah.";
+  "Bendahara belum tersambung, jadi aku baru bisa jawab pertanyaan contoh di bawah.";
 
 export default function useChat(answers: Record<string, string>) {
-  const [messages, setMessages] = useState<ChatMessage[]>([
-    {
-      id: "hello",
-      from: "agent",
-      text: "Halo! Mau tanya apa soal pajak usahamu?",
-    },
-  ]);
+  const [messages, setMessages] = useState<ChatMessage[]>([]);
 
   const send = (text: string) =>
     setMessages((current) => [

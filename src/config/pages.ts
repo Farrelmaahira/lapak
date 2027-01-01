@@ -53,8 +53,8 @@ const pages = {
   },
   ask: {
     href: "/ask",
-    menu: "Tanya LAPAK",
-    title: "Bingung? Tanya aja",
+    menu: "Bendahara",
+    title: "Bingung? Tanya bendahara kamu aja",
     description: "Jawaban soal pajak yang nyambung sama usahamu.",
     icon: "chat",
   },

@@ -17,7 +17,7 @@ export default async function OnboardingGate({ searchParams }: OnboardingGatePro
     return (
       <IllustratedMessage
         heading="h1"
-        illustration="shrugging"
+        illustration="float"
         title="Link ini sudah tidak berlaku"
         description="Masuk dengan email dan password kamu, nanti link baru kami kirim."
         action={<TextLink href="/login">Masuk</TextLink>}

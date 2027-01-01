@@ -15,7 +15,7 @@ export default function LoginForm() {
     return (
       <IllustratedMessage
         heading="h1"
-        illustration="reading"
+        illustration="running"
         title="Cek email kamu"
         description="Akunmu belum aktif. Link verifikasi baru sudah kami kirim."
       />

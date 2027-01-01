@@ -17,7 +17,7 @@ export default function ResetPasswordForm({ token }: ResetPasswordFormProps) {
     return (
       <IllustratedMessage
         heading="h1"
-        illustration="owner-selling"
+        illustration="dancing"
         title="Password sudah diganti"
         description="Semua perangkat lain sudah dikeluarkan. Masuk lagi pakai password baru."
         action={<TextLink href="/login">Masuk</TextLink>}

@@ -1,5 +1,6 @@
 "use client";
 
+import IllustratedMessage from "@/components/molecules/illustrated-message";
 import Button from "@/components/ui/button/button";
 import Card from "@/components/ui/card/card";
 import CardContent from "@/components/ui/card/card-content";
@@ -18,13 +19,27 @@ interface ChatPanelProps {
 
 export default function ChatPanel({ answers }: ChatPanelProps) {
   const { messages, send, suggestions } = useChat(answers);
+  const isEmpty = messages.length === 0;
   return (
-    <Card className="h-[calc(100svh-13rem)] min-h-96">
+    <Card
+      className={
+        isEmpty
+          ? "min-h-[calc(100svh-13rem)]"
+          : "h-[calc(100svh-13rem)] min-h-96"
+      }
+    >
       <CardContent className="flex min-h-0 flex-1 flex-col gap-4">
         <MessageScrollerProvider>
           <MessageScroller className="flex-1">
             <MessageScrollerViewport>
               <MessageScrollerContent aria-live="polite">
+                {isEmpty && (
+                  <IllustratedMessage
+                    illustration="laying"
+                    title="Mau tanya apa?"
+                    description="Pilih pertanyaan di bawah atau tulis sendiri soal pajak usahamu."
+                  />
+                )}
                 {messages.map((message) => (
                   <ChatBubble key={message.id} message={message} />
                 ))}
@@ -35,7 +50,12 @@ export default function ChatPanel({ answers }: ChatPanelProps) {
         </MessageScrollerProvider>
         <div className="flex flex-wrap gap-2">
           {suggestions.map((question) => (
-            <Button key={question} variant="outline" size="sm" onClick={() => send(question)}>
+            <Button
+              key={question}
+              variant="outline"
+              size="sm"
+              onClick={() => send(question)}
+            >
               {question}
             </Button>
           ))}

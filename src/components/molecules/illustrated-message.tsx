@@ -1,4 +1,4 @@
-import Peep, { type PeepName } from "@/components/atoms/peep";
+import Doodle, { type DoodleName } from "@/components/atoms/doodle";
 import Empty from "@/components/ui/empty/empty";
 import EmptyContent from "@/components/ui/empty/empty-content";
 import EmptyDescription from "@/components/ui/empty/empty-description";
@@ -7,7 +7,7 @@ import EmptyMedia from "@/components/ui/empty/empty-media";
 import EmptyTitle from "@/components/ui/empty/empty-title";
 
 export interface IllustratedMessageProps {
-  illustration: PeepName;
+  illustration: DoodleName;
   title: string;
   description: string;
   action?: React.ReactNode;
@@ -20,8 +20,8 @@ export default function IllustratedMessage(props: IllustratedMessageProps) {
   return (
     <Empty>
       <EmptyHeader>
-        <EmptyMedia className="h-44 w-44 items-end overflow-clip rounded-full bg-chart-1">
-          <Peep name={illustration} loading="eager" className="h-40 w-auto" />
+        <EmptyMedia>
+          <Doodle name={illustration} className="size-40 sm:size-52" />
         </EmptyMedia>
         <EmptyTitle className="mt-3 text-2xl font-semibold tracking-tight">
           <Heading>{title}</Heading>

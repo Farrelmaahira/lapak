@@ -1,4 +1,5 @@
 import Icons from "@/components/icons";
+import IllustratedMessage from "@/components/molecules/illustrated-message";
 import CommandEmpty from "@/components/ui/command/command-empty";
 import CommandGroup from "@/components/ui/command/command-group";
 import CommandItem from "@/components/ui/command/command-item";
@@ -18,8 +19,14 @@ export default function SearchResults({ products, onVisit }: SearchResultsProps)
       className="absolute inset-x-0 top-full mt-2 rounded-3xl bg-popover p-2 bevel ring-1 ring-border lg:left-auto lg:w-80"
       onMouseDown={(event) => event.preventDefault()}
     >
-      <CommandList>
-        <CommandEmpty>Tidak ketemu. Coba kata lain.</CommandEmpty>
+      <CommandList className="has-data-[slot=empty]:max-h-96">
+        <CommandEmpty className="py-0">
+          <IllustratedMessage
+            illustration="float"
+            title="Tidak ketemu"
+            description="Coba kata lain."
+          />
+        </CommandEmpty>
         <CommandGroup heading="Halaman">
           {Object.values(pages).map(({ href, menu, title, description, icon }) => {
             const PageIcon = Icons[icon];
