@@ -24,8 +24,8 @@ model User {
   twoFactorEnabled Boolean @default(false)
 
   termsAcceptedAt DateTime?
-  /// Penanda internal. Tidak boleh diisi dari form daftar.
-  isAdmin         Boolean   @default(false)
+
+  decisions Decision[]
 
   @@unique([email])
   @@map("user")
@@ -125,21 +125,13 @@ model Business {
   notaryName    String?
   decreeNumber  String?
   decreeDate    DateTime? @db.Date
-  /// Tarif PBJT daerah dalam persen, misalnya 10.00. Kosong berarti belum diisi.
-  pbjtRate      Decimal?  @db.Decimal(5, 2)
-  /// Akhir masa peralihan PPh Final untuk badan usaha yang dibatasi waktu.
-  pphFinalUntil DateTime? @db.Date
-  /// Simulasi verifikasi: diisi waktu selesai (sekitar 5 menit ke depan). Lolos jika sudah lewat.
-  verifiedAt    DateTime?
   createdAt     DateTime  @default(now())
   updatedAt     DateTime  @updatedAt
 
-  memberships  Membership[]
-  products     Product[]
-  sales        Sale[]
-  taxPeriods   TaxPeriod[]
-  agentTasks   AgentTask[]
-  approvalLogs ApprovalLog[]
+  products  Product[]
+  sales     Sale[]
+  tasks     AgentTask[]
+  decisions Decision[]
 
   @@map("business")
 }
@@ -172,4 +164,146 @@ model ChatTurn {
 
   @@index([userId, chatId, id])
   @@map("chat_turn")
+}
+
+// Nominal transaksi dalam rupiah bulat.
+
+enum TaxType {
+  PPH_FINAL
+  PBJT
+}
+
+/// Tarif dan batas pajak sebagai data, beserta tanggal berlakunya.
+model TaxRule {
+  id             String    @id @default(cuid())
+  type           TaxType
+  /// Kode kota Kemendagri. Kosong berarti berlaku nasional.
+  cityId         String    @default("")
+  /// Persen, misalnya 0.50 atau 10.00.
+  rate           Decimal   @db.Decimal(5, 2)
+  /// Omzet sampai angka ini tidak dikenai pajak.
+  freeLimit      BigInt?
+  /// Omzet setahun paling besar yang masih boleh memakai tarif ini.
+  omzetLimit     BigInt?
+  effectiveFrom  DateTime  @db.Date
+  effectiveUntil DateTime? @db.Date
+
+  @@unique([type, cityId, effectiveFrom])
+  @@map("tax_rule")
+}
+
+model Product {
+  id         String     @id @default(cuid())
+  businessId String
+  business   Business   @relation(fields: [businessId], references: [id], onDelete: Cascade)
+  name       String
+  price      Int
+  isPbjt     Boolean
+  createdAt  DateTime   @default(now())
+  updatedAt  DateTime   @updatedAt
+  saleItems  SaleItem[]
+
+  @@index([businessId])
+  @@map("product")
+}
+
+enum PaymentMethod {
+  QRIS
+  Tunai
+  Transfer
+}
+
+model Sale {
+  id             String        @id @default(cuid())
+  businessId     String
+  business       Business      @relation(fields: [businessId], references: [id], onDelete: Cascade)
+  /// Dibuat kasir sekali per transaksi, supaya kirim ulang tidak tersimpan dua kali.
+  idempotencyKey String
+  method         PaymentMethod
+  total          Int
+  /// Transaksi ganda yang disetujui ditandai, tidak dihapus.
+  isDuplicate    Boolean       @default(false)
+  soldAt         DateTime      @default(now())
+  createdAt      DateTime      @default(now())
+  items          SaleItem[]
+
+  @@unique([businessId, idempotencyKey])
+  @@index([businessId, soldAt])
+  @@map("sale")
+}
+
+/// Nama, harga, dan tanda PBJT disalin dari menu saat dijual.
+model SaleItem {
+  id        String   @id @default(cuid())
+  saleId    String
+  sale      Sale     @relation(fields: [saleId], references: [id], onDelete: Cascade)
+  productId String?
+  product   Product? @relation(fields: [productId], references: [id], onDelete: SetNull)
+  name      String
+  unitPrice Int
+  quantity  Int
+  isPbjt    Boolean
+
+  @@index([saleId])
+  @@index([productId])
+  @@map("sale_item")
+}
+
+enum TaskStatus {
+  PENDING
+  APPROVED
+  REJECTED
+}
+
+model AgentTask {
+  id         String     @id @default(cuid())
+  businessId String
+  business   Business   @relation(fields: [businessId], references: [id], onDelete: Cascade)
+  status     TaskStatus @default(PENDING)
+  /// Misalnya "tax:pbjt:2026-12". Mencegah usulan kembar, dikosongkan saat diputuskan.
+  pendingKey String?
+  title      String
+  detail     String
+  reason     String
+  /// Daftar { label, value, strong? }.
+  steps      Json?
+  amount     Int?
+  /// Bentuk TaskAction di features/agent/types.ts.
+  action     Json?
+  createdAt  DateTime   @default(now())
+  updatedAt  DateTime   @updatedAt
+  decision   Decision?
+
+  @@unique([businessId, pendingKey])
+  @@index([businessId, status, createdAt])
+  @@map("agent_task")
+}
+
+enum DecisionKind {
+  approved
+  changed
+  rejected
+}
+
+/// Jejak keputusan. Hanya ditambah, tidak pernah diubah.
+model Decision {
+  id         String       @id @default(cuid())
+  businessId String
+  business   Business     @relation(fields: [businessId], references: [id], onDelete: Cascade)
+  /// Unik, jadi satu usulan tidak bisa diputuskan dua kali.
+  taskId     String       @unique
+  task       AgentTask    @relation(fields: [taskId], references: [id], onDelete: NoAction)
+  userId     String?
+  user       User?        @relation(fields: [userId], references: [id], onDelete: SetNull)
+  /// Disalin, supaya pelaku tetap terbaca setelah akunnya dihapus.
+  actorName  String
+  kind       DecisionKind
+  note       String
+  /// Nominal akhir. Nominal usulan tetap ada di AgentTask.
+  amount     Int?
+  createdAt  DateTime     @default(now())
+
+  @@index([businessId, createdAt])
+  @@index([userId])
+  @@map("decision")
 }
