@@ -55,7 +55,7 @@ const pages = {
     href: "/ask",
     menu: "Bendahara",
     title: "Bingung? Tanya bendahara kamu aja",
-    description: "Jawaban soal pajak yang nyambung sama usahamu.",
+    description: "Siapin pajak, bikin laporan, dan jelasin aturan pajak pakai bahasa gampang.",
     icon: "chat",
   },
   history: {
@@ -64,6 +64,13 @@ const pages = {
     title: "Jejak keputusan",
     description: "Siapa setuju apa, dan kapan.",
     icon: "history",
+  },
+  notifications: {
+    href: "/notifications",
+    menu: "Notifikasi",
+    title: "Kabar akunmu",
+    description: "Kapan kamu masuk dan apa saja yang berubah.",
+    icon: "notification",
   },
   business: {
     href: "/business",

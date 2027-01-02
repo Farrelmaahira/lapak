@@ -8,7 +8,9 @@ interface SummarizeSalesInput {
   todayCount: number;
 }
 
-export default function summarizeSales(input: SummarizeSalesInput): SalesSummary {
+export default function summarizeSales(
+  input: SummarizeSalesInput,
+): SalesSummary {
   const { days, monthly, todayCount } = input;
   return {
     today: days.at(-1)?.total ?? 0,

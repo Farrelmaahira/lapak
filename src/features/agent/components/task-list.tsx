@@ -1,4 +1,7 @@
+import Link from "next/link";
 import EmptyState from "@/components/molecules/empty-state";
+import buttonVariants from "@/components/ui/button/button-variants";
+import pages from "@/config/pages";
 import type { AgentTask } from "../types";
 import TaskCard from "./task-card";
 
@@ -11,8 +14,13 @@ export default function TaskList({ tasks }: TaskListProps) {
     return (
       <EmptyState
         illustration="chilling"
-        title="Beres semua"
-        description="Belum ada hal baru yang perlu diputusin."
+        title="Belum ada yang perlu diputusin"
+        description="Minta Bendahara siapin pajakmu, nanti usulannya muncul di sini."
+        action={
+          <Link href={pages.ask.href} className={buttonVariants()}>
+            Tanya Bendahara
+          </Link>
+        }
       />
     );
   }

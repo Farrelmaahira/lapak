@@ -1,26 +1,17 @@
-import getRegions from "@/features/regions/get-regions";
+import findCity from "@/features/regions/find-city";
 import ApiError from "@/lib/api/api-error";
 import { prisma } from "@/lib/prisma";
 import type { OnboardingInput } from "../schema";
 
-const toDate = (value?: string) => (value ? new Date(value) : null);
-
 export default async function createBusiness(userId: string, input: OnboardingInput) {
-  const { provinceId, deedDate, decreeDate, ...fields } = input;
-  const province = (await getRegions()).find(({ code }) => code === provinceId);
-  const city =
-    province && (await getRegions(provinceId)).find(({ code }) => code === input.cityId);
-  if (!city) {
-    throw new ApiError(422, "Ada isian yang belum benar", { cityId: ["Pilih kota dari daftar."] });
-  }
+  const { provinceId, cityId, ...fields } = input;
+  const region = await findCity(provinceId, cityId);
   const { count } = await prisma.business.createMany({
     data: {
       ...fields,
+      ...region,
       userId,
-      city: city.name,
-      province: province.name,
-      deedDate: toDate(deedDate),
-      decreeDate: toDate(decreeDate),
+      legalForm: "Perorangan",
     },
     skipDuplicates: true,
   });

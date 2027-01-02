@@ -1,12 +1,10 @@
 import { expect, it } from "vitest";
 import { z } from "zod";
-import getSteps from "./get-steps";
 import { onboardingSchema } from "./schema";
 
-const personal = {
+const business = {
   name: " Kedai \u0007  Senja ",
   fnbType: "Kafe",
-  legalForm: "Perorangan",
   provinceId: "32",
   cityId: "32.73",
   address: "Jl. Braga\nNo. 1",
@@ -17,25 +15,13 @@ const personal = {
   employeeCount: "99",
   pbjtStatus: "Belum tahu",
 };
-const company = {
-  ...personal,
-  legalForm: "PT",
-  hasEmployees: "Ya",
-  employeeCount: "12",
-  deedNumber: " 12/a ",
-  deedDate: "2020-02-29",
-  notaryName: "Budi Santoso",
-  decreeNumber: "ahu-1",
-  decreeDate: "2020-03-01",
-};
 const errorsOf = (body: object) => {
   const { error } = onboardingSchema.safeParse(body);
   return error ? Object.keys(z.flattenError(error).fieldErrors) : [];
 };
 
-it("membersihkan isian dan membuang legalitas usaha perorangan", () => {
-  const result = onboardingSchema.parse({ ...personal, deedNumber: "sisa", deedDate: "asal" });
-  expect(result).toMatchObject({
+it("membersihkan isian dan mengosongkan jumlah karyawan", () => {
+  expect(onboardingSchema.parse(business)).toMatchObject({
     name: "Kedai Senja",
     address: "Jl. Braga No. 1",
     nib: "1234567890123",
@@ -43,27 +29,27 @@ it("membersihkan isian dan membuang legalitas usaha perorangan", () => {
     hasEmployees: false,
     employeeCount: null,
   });
-  expect(result.deedNumber).toBeUndefined();
-  expect(result.deedDate).toBeUndefined();
+  const withTeam = { ...business, hasEmployees: "Ya", employeeCount: "12" };
+  expect(onboardingSchema.parse(withTeam).employeeCount).toBe(12);
 });
 
-it("badan usaha wajib melengkapi legalitas", () => {
-  expect(onboardingSchema.parse(company)).toMatchObject({ employeeCount: 12, deedNumber: "12/A" });
-  expect(errorsOf({ ...company, notaryName: undefined })).toEqual(["notaryName"]);
-  expect(errorsOf({ ...company, decreeDate: "2020-01-01" })).toEqual(["decreeDate"]);
-  expect(errorsOf({ ...company, deedDate: "2999-01-01" })).toContain("deedDate");
-  expect(errorsOf({ ...company, deedDate: "2021-02-29" })).toContain("deedDate");
+it("NPWP boleh kosong, tapi kalau diisi harus 16 digit", () => {
+  expect(onboardingSchema.parse({ ...business, npwp: " " }).npwp).toBe("");
+  expect(errorsOf({ ...business, npwp: "123" })).toEqual(["npwp"]);
+  expect(errorsOf({ ...business, npwp: "12345678901234567" })).toEqual(["npwp"]);
+  expect(errorsOf({ ...business, nib: "" })).toEqual(["nib"]);
+});
+
+it("menolak badan usaha", () => {
+  for (const legalForm of ["CV", "Firma", "PT", "Koperasi"])
+    expect(onboardingSchema.safeParse({ ...business, legalForm }).success).toBe(false);
 });
 
 it("menolak isian di luar aturan", () => {
-  expect(errorsOf({ ...personal, nib: "123" })).toEqual(["nib"]);
-  expect(errorsOf({ ...personal, fnbType: "Bengkel" })).toEqual(["fnbType"]);
-  expect(errorsOf({ ...company, employeeCount: "1.5" })).toEqual(["employeeCount"]);
-  expect(errorsOf({ ...company, employeeCount: "10001" })).toEqual(["employeeCount"]);
-  expect(onboardingSchema.safeParse({ ...personal, isAdmin: true }).success).toBe(false);
-});
-
-it("langkah legalitas hanya untuk badan usaha", () => {
-  expect(getSteps({ legalForm: "Perorangan" })).toHaveLength(4);
-  expect(getSteps({ legalForm: "PT" })).toHaveLength(6);
+  const withTeam = { ...business, hasEmployees: "Ya" };
+  expect(errorsOf({ ...business, nib: "123" })).toEqual(["nib"]);
+  expect(errorsOf({ ...business, fnbType: "Bengkel" })).toEqual(["fnbType"]);
+  expect(errorsOf({ ...withTeam, employeeCount: "1.5" })).toEqual(["employeeCount"]);
+  expect(errorsOf({ ...withTeam, employeeCount: "10001" })).toEqual(["employeeCount"]);
+  expect(onboardingSchema.safeParse({ ...business, isAdmin: true }).success).toBe(false);
 });

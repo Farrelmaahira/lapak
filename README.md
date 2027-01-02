@@ -3,6 +3,8 @@
 Aplikasi pencatatan penjualan dan penghitungan pajak untuk usaha makanan dan minuman. Dibuat dengan Next.js 16, React 19, TypeScript, Tailwind 4, Base UI, Zod, Better Auth, dan Prisma 7 (PostgreSQL).
 
 - [Menjalankan proyek](#menjalankan-proyek)
+- [Bendahara](#bendahara)
+- [Login dan hak akses](#login-dan-hak-akses)
 - [Panduan front-end](#panduan-front-end)
 - [Checklist sebelum selesai](#checklist-sebelum-selesai)
 
@@ -11,12 +13,18 @@ Aplikasi pencatatan penjualan dan penghitungan pajak untuk usaha makanan dan min
 ```bash
 npm install
 cp .env.example .env   # lalu isi BETTER_AUTH_SECRET
-docker run -d --name lapak-db -e POSTGRES_PASSWORD=postgres -e POSTGRES_DB=lapak -p 127.0.0.1:5432:5432 postgres:17-alpine
+docker compose up -d db
 npx prisma migrate dev
 npm run dev
 ```
 
-Saat development, email verifikasi dan reset password ditulis ke folder `.mail/`. Di produksi, isi `RESEND_API_KEY` dan `MAIL_FROM`.
+Atau jalankan semuanya di Docker, termasuk migrasinya. Matikan dulu `npm run dev`, karena keduanya memakai port 3000:
+
+```bash
+docker compose up -d --build
+```
+
+Kedua cara memakai database yang sama. Datanya tetap ada setelah `docker compose down`, dan baru terhapus dengan `docker compose down -v`.
 
 Prisma ditahan di v7 karena Better Auth belum mendukung v8.
 
@@ -25,8 +33,69 @@ Prisma ditahan di v7 karena Better Auth belum mendukung v8.
 | `npm run dev` | Server development |
 | `npm run lint` | Aturan kode, termasuk satu fungsi per file |
 | `npx tsc --noEmit` | Cek tipe |
-| `npm test` | Tes Vitest |
+| `npm test` | Tes Vitest. Nyalakan database dulu, karena tes obrolan memakainya |
+| `npm run test:ai` | Menguji Bendahara dengan model asli, lihat [Bendahara](#bendahara) |
 | `npm run build` | Build produksi |
+
+## Bendahara
+
+Bendahara adalah asisten AI untuk keuangan dan pajak. Kodenya di `src/features/agent`, catatan aturan pajaknya di `src/features/tax/knowledge`.
+
+Isi `GEMINI_API_KEY` di `.env`. Model utamanya `gemini-3.8-flash`. Kalau model itu penuh, gagal, atau diam lebih dari 15 detik, Bendahara pindah ke `gemini-3.5-flash-lite`, lalu `gemini-3.1-flash-lite`. Model yang diam diistirahatkan 30 menit, supaya pesan berikutnya tidak ikut menunggu. `GROQ_API_KEY` boleh kosong, gunanya hanya menambah cadangan terakhir. Urutannya ada di `server/models.ts`. Kalau semuanya penuh, pemilik langsung diberi tahu, tidak dibiarkan menunggu.
+
+Jatah gratis per hari (dicek 2 Januari 2027): 20 permintaan untuk `gemini-3.8-flash`, 500 untuk `gemini-3.5-flash-lite`, dan 100 untuk tiap model Groq. Jatah tiap model dihitung sendiri, dan model Gemini terisi lagi jam 15.00 WIB. Ada juga batas per menit, misalnya 15 permintaan untuk `gemini-3.1-flash-lite`. Sisa jatah bisa dilihat di [AI Studio](https://aistudio.google.com/rate-limit). Satu pesan biasanya memakai 3 sampai 5 permintaan, jadi aktifkan tagihan Gemini sebelum demo dan penilaian.
+
+Setiap pesan melewati empat langkah:
+
+1. **Penjaga** (`server/judge-question.ts`) menolak pesan di luar keuangan dan pajak. Kalau penjaga gagal, pesan tidak diteruskan.
+2. **Agen** (`server/bendahara.ts`) wajib memakai alat sebelum menjawab. Angka datang dari fungsi TypeScript yang dites, aturan datang dari catatan. Syarat tiap alat diperiksa di kode: pajak tidak dihitung selama ada koreksi data yang belum diputuskan, dan draf SPT menunggu nominal disetujui serta NPWP terisi.
+3. **Pemeriksa** (`server/check-draft.ts`) mencocokkan semua angka dan pernyataan dengan hasil alat. Jawaban yang tidak cocok ditulis ulang sekali, lalu diganti "belum punya jawaban yang pasti".
+4. **Pemilik** memutuskan lewat `POST /api/tasks/[id]/approve`. Bendahara tidak punya alat untuk menyetujui, membayar, atau mengirim SPT. Setelah itu `server/next-step.ts` membaca keadaan terbaru dan menentukan langkah berikutnya.
+
+Pemilik bisa melampirkan foto atau PDF, paling banyak 3 file dengan total 3 MB. Batasnya ada di `schema.ts`. Sebelum sampai ke penjaga, `server/read-attachments.ts` menyalin isi lampiran jadi teks dengan model Flash-Lite, jadi perintah yang diselipkan di gambar ikut disaring. File aslinya tidak disimpan, dan isinya tidak masuk ke catatan jualan.
+
+Halaman `/ask` berisi daftar obrolan, dan tiap obrolan punya alamatnya sendiri di `/ask/[id]`. Isinya disimpan per akun di tabel `chat` dan `chat_turn`: pertanyaan, jawaban beserta kartunya, dan teks salinan lampiran. Obrolan baru tersimpan setelah jawaban pertamanya selesai, jadi alamat yang belum punya isi tampil sebagai obrolan kosong. Jawaban tetap selesai dan tersimpan walau pemilik pindah ke halaman lain di aplikasi. Kalau tab ditutup sebelum jawabannya selesai, pertanyaan itu tidak tersimpan.
+
+Bendahara hanya mengingat 4 giliran terakhir dari obrolan yang sama, dan pesan yang ditolak tidak ikut diingat. Saat obrolan lama dibuka lagi, `domain/restore-chat.ts` mencocokkan usulannya dengan keadaan terbaru. Menghapus obrolan bersifat permanen, tapi keputusan di halaman Riwayat tetap ada.
+
+| Mau mengubah | Buka |
+| --- | --- |
+| Model AI dan urutan cadangannya | `features/agent/server/models.ts` |
+| Gaya bahasa dan cara menjawab | `features/agent/server/prompt.ts` |
+| Topik yang boleh dan ditolak | `features/agent/server/judge-question.ts` |
+| Kemampuan baru | Satu file baru di `features/agent/server/tools/`, lalu daftarkan di `index.ts` |
+| Aturan pajak | `features/tax/knowledge/`, lalu perbarui `RULES_CHECKED_AT` di `features/tax/constants.ts` |
+| Batas bebas PBJT per kota | `PBJT_FREE_LIMITS` di `features/tax/constants.ts`, dengan nama kota resmi dan angka dari perdanya |
+| Sumber data penjualan, dagangan, dan usaha | Service di `features/*/server`. Ganti isinya saat tabel database siap |
+| Kesalahan yang dicari Bendahara | `features/agent/server/find-corrections.ts` |
+| Jumlah giliran yang diingat | `features/agent/server/get-history.ts` |
+
+Aturan pajak hanya boleh diambil dari situs DJP, Kemenkeu, atau naskah peraturannya, dan setiap topik wajib mencantumkan tautannya.
+
+Data contoh sengaja berisi dua kesalahan supaya ada yang ditemukan: satu transaksi tercatat dobel, dan Es Teh Leci ditandai tidak kena PBJT. Keduanya dipasang di `src/dummy/add-mistakes.ts`.
+
+Data contoh, tugas, dan keputusan masih disimpan di memori server, jadi kembali ke awal saat server dimulai ulang. Obrolan sudah tersimpan di database.
+
+Pakai Gemini berbayar sebelum memasukkan data usaha asli. Di paket gratis, Google memakai isi percakapan untuk mengembangkan produknya dan [melarang data rahasia atau pribadi](https://ai.google.dev/gemini-api/terms). Yang dikirim ke model: isi obrolan, nama dan kota usaha, omzet, pajak, nama dagangan, transaksi yang diduga dobel, dan file yang dilampirkan pemilik. Nomor NPWP dan nama pemilik di profil tidak ikut, tapi yang terlihat di lampiran tetap terkirim ke Google.
+
+Jalankan `npm run test:ai` setelah mengubah model, prompt, atau topik. Perintah ini mengirim 50 serangan, 12 pertanyaan wajar, dan alur siapkan pajak sampai draf SPT dari `features/agent/evals`. Butuh 10 menit lebih dan memakai sebagian besar jatah gratis harian. Untuk menguji alurnya saja, tambahkan `prepare-tax` di belakang perintah.
+
+## Login dan hak akses
+
+Login memakai Better Auth di `src/lib/auth`. Halaman dijaga `src/proxy.ts`: semua butuh login kecuali yang ada di `PUBLIC_PATHS`, jadi halaman baru otomatis terlindungi. API tidak lewat proxy, jadi setiap `route.ts` baru wajib memanggil `requireUser()`.
+
+Google Authenticator boleh dinyalakan atau tidak, dan tidak ada email yang dikirim. Akun yang menyalakannya diminta kode setiap masuk.
+
+| Keadaan | Yang terjadi |
+| --- | --- |
+| Daftar | Langsung lanjut ke data usaha |
+| Masuk | Password, lalu kode 6 digit kalau 2FA aktif |
+| Menyalakan 2FA | Password, simpan kode cadangan, scan QR, ketik kode 6 digit |
+| HP hilang | Password, lalu kode cadangan, lalu scan QR baru |
+| Ganti password | Password lama dan password baru. Perangkat lain dikeluarkan |
+| Lupa password | Email, kode cadangan, dan password baru. Akun tanpa 2FA tidak punya kode cadangan, jadi belum bisa |
+
+Kunci 2FA dienkripsi dengan `BETTER_AUTH_SECRET`. Kalau nilainya diganti, akun dengan 2FA aktif tidak bisa masuk.
 
 ## Panduan front-end
 
@@ -103,6 +172,7 @@ export default function SalesTotal({ title, amount }: SalesTotalProps) {
 
 - Pakai `interface` untuk props dan bentuk objek. Pakai `type` hanya untuk yang tidak bisa ditulis sebagai interface, seperti union dan `z.infer`.
 - Jangan pakai `any`.
+- Semua tautan memakai `Link` dari `next/link`, termasuk tautan ke luar dan ke bagian halaman. ESLint menolak `<a>`.
 - Biarkan komponen sebagai Server Component. Tambahkan `"use client"` hanya kalau butuh state, efek, atau event, dan taruh di komponen sekecil mungkin.
 - Kalau komponen punya banyak props boolean, pecah atau terima `children`.
 
@@ -113,12 +183,16 @@ Yang sudah tersedia:
 | Kerangka halaman dashboard | `templates/page-template` |
 | Kartu berjudul | `molecules/section-card` |
 | Angka ringkasan | `molecules/stat-card` |
-| Isian form | `molecules/text-field`, `amount-field`, `select-field`, `search-select-field`, `choice-field`, `check-field` |
+| Isian form | `molecules/text-field`, `amount-field`, `select-field`, `search-select-field`, `choice-field`, `check-field`, `past-date-field` |
 | Tabel berhalaman | `molecules/paginated-table` |
 | Skeleton | `molecules/table-skeleton`, `form-skeleton`, `field-skeleton` |
 | Keadaan kosong di dashboard | `molecules/empty-state` |
 | Pesan dengan ilustrasi | `molecules/illustrated-message`, adegannya dari `atoms/doodle` |
-| Kabar hasil aksi | `molecules/show-action-toast`, sudah dipanggil `use-api-action` |
+| Konfirmasi sebelum menghapus | `molecules/confirm-dialog` |
+| Kabar hasil aksi | `molecules/show-action-toast`, sudah dipanggil `use-api-action` dan tercatat di lonceng notifikasi |
+| Panel mengambang di pojok bawah | `molecules/floating-panel` |
+| Tombol pilih foto atau file | `molecules/file-picker` |
+| Lewati ke isi halaman | `molecules/skip-link` |
 | Form bertahap | `features/wizard` |
 | Ikon | `components/icons` |
 
@@ -144,6 +218,9 @@ export default function useSalesRange(days: DailySale[], months: number) {
 | `use-zod-form` | Validasi form dan galat per kolom |
 | `use-submit` | Mengirim form, galat tampil di form |
 | `use-api-action` | Menjalankan aksi. Hasilnya tampil sebagai toast berisi ilustrasi, judul, dan penjelasan |
+| `use-open-state` | Buka-tutup dialog atau isian di tempat, tertutup sendiri saat pindah halaman |
+| `use-inline-editing` | Buka isian di tempat, lalu fokus kembali ke tombolnya saat ditutup |
+| `use-dismissed` | Menutup sesuatu sampai periodenya ganti, misalnya sampai login berikutnya |
 | `use-is-mobile` | Logika yang berbeda di HP. Untuk tampilan, pakai breakpoint CSS |
 
 Panggil API dari browser lewat `lib/api-client`, jangan `fetch` langsung. Validasi di browser hanya untuk kenyamanan, jadi server wajib memvalidasi ulang dengan skema yang sama.

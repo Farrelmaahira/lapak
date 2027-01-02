@@ -11,7 +11,11 @@ export async function POST(request: Request) {
   try {
     const body = await readBody(request);
     return await handlers.POST(
-      new Request(request.url, { method: "POST", headers: request.headers, body }),
+      new Request(request.url, {
+        method: "POST",
+        headers: request.headers,
+        body,
+      }),
     );
   } catch (error) {
     if (!(error instanceof ApiError)) throw error;

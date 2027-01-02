@@ -9,8 +9,9 @@ export default function BusinessFormSkeleton() {
         <FieldSkeleton />
         <FieldSkeleton />
         <FieldSkeleton />
-        <FieldSkeleton />
         <FieldSkeleton hasHint />
+        <FieldSkeleton />
+        <FieldSkeleton />
         <FieldSkeleton hasHint />
       </FormSkeleton>
     </SectionCard>

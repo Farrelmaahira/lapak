@@ -16,6 +16,7 @@ const decisions: Decision[] = [
     by: "Sari Wulandari",
     at: "2026-12-02T14:30:00+07:00",
     note: "Tumbler bukan makanan atau minuman",
+    action: { kind: "pbjtStatus", productId: "PRD-6", isPbjt: true },
   },
   {
     id: "KEP-16",

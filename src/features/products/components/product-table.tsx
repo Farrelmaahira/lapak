@@ -33,8 +33,12 @@ export default function ProductTable({ products }: ProductTableProps) {
               {product.isPbjt ? "Kena" : "Tidak"}
             </StatusBadge>
           </TableCell>
-          <TableCell className="text-right tabular-nums">{formatRupiah(product.price)}</TableCell>
-          <TableCell className="text-right tabular-nums">{formatRupiah(product.revenue)}</TableCell>
+          <TableCell className="text-right tabular-nums">
+            {formatRupiah(product.price)}
+          </TableCell>
+          <TableCell className="text-right tabular-nums">
+            {formatRupiah(product.revenue)}
+          </TableCell>
           <TableCell>
             <RowActions name={product.name} href={`/products/${product.id}`} />
           </TableCell>

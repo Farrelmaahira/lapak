@@ -10,6 +10,7 @@ import SidebarHeader from "@/components/ui/sidebar/sidebar-header";
 import SidebarMenu from "@/components/ui/sidebar/sidebar-menu";
 import SidebarMenuItem from "@/components/ui/sidebar/sidebar-menu-item";
 import menuGroups from "@/config/menu-groups";
+import LogoutButton from "@/features/auth/components/logout-button";
 
 export default function AppSidebar() {
   return (
@@ -40,6 +41,7 @@ export default function AppSidebar() {
           <Suspense>
             <NavItem page="business" />
           </Suspense>
+          <LogoutButton />
         </SidebarMenu>
       </SidebarFooter>
     </Sidebar>

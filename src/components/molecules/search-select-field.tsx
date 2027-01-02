@@ -25,7 +25,16 @@ interface SearchSelectFieldProps {
 }
 
 export default function SearchSelectField(props: SearchSelectFieldProps) {
-  const { name, label, placeholder, options, value, onValueChange, disabled, errors } = props;
+  const {
+    name,
+    label,
+    placeholder,
+    options,
+    value,
+    onValueChange,
+    disabled,
+    errors,
+  } = props;
   const messageId = `${name}-message`;
   return (
     <Field data-invalid={!!errors}>
@@ -41,7 +50,6 @@ export default function SearchSelectField(props: SearchSelectFieldProps) {
           id={name}
           placeholder={placeholder}
           disabled={disabled}
-          className="w-full"
           aria-invalid={!!errors}
           aria-describedby={errors ? messageId : undefined}
         />
@@ -49,7 +57,7 @@ export default function SearchSelectField(props: SearchSelectFieldProps) {
           <ComboboxEmpty>Tidak ketemu</ComboboxEmpty>
           <ComboboxList>
             {(option: SearchOption) => (
-              <ComboboxItem key={option.value} value={option} className="py-2.5 pl-3 text-base">
+              <ComboboxItem key={option.value} value={option}>
                 {option.label}
               </ComboboxItem>
             )}

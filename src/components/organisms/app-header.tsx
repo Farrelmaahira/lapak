@@ -2,6 +2,8 @@ import { Suspense } from "react";
 import PageBreadcrumb from "@/components/molecules/page-breadcrumb";
 import ThemeToggle from "@/components/molecules/theme-toggle";
 import SidebarTrigger from "@/components/ui/sidebar/sidebar-trigger";
+import Skeleton from "@/components/ui/skeleton/skeleton";
+import NotificationSection from "@/features/notifications/components/notification-section";
 import SearchBar from "@/features/search/components/search-bar";
 import SearchBox from "@/features/search/components/search-box";
 
@@ -17,6 +19,9 @@ export default function AppHeader() {
       <div className="flex shrink-0 gap-2">
         <Suspense fallback={<SearchBox products={[]} />}>
           <SearchBar />
+        </Suspense>
+        <Suspense fallback={<Skeleton className="size-11 rounded-full" />}>
+          <NotificationSection />
         </Suspense>
         <ThemeToggle />
       </div>

@@ -1,18 +1,25 @@
 import { APIError, createAuthMiddleware } from "better-auth/api";
 import { z } from "zod";
 import {
-  forgotPasswordSchema,
+  changePasswordSchema,
+  currentPasswordSchema,
+} from "@/features/auth/password-schema";
+import {
+  backupCodeSchema,
   loginSchema,
   registerSchema,
-  resetPasswordSchema,
+  totpSchema,
 } from "@/features/auth/schema";
 import limitByEmail from "./limit-by-email";
 
 const SCHEMAS: Record<string, z.ZodType> = {
   "/sign-in/email": loginSchema,
   "/sign-up/email": registerSchema,
-  "/request-password-reset": forgotPasswordSchema,
-  "/reset-password": resetPasswordSchema,
+  "/change-password": changePasswordSchema,
+  "/two-factor/enable": currentPasswordSchema,
+  "/two-factor/disable": currentPasswordSchema,
+  "/two-factor/verify-totp": totpSchema,
+  "/two-factor/verify-backup-code": backupCodeSchema,
 };
 
 /** Aturan form diulang di server. Field di luar skema, misalnya `role`, ditolak. */

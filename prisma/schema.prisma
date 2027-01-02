@@ -1,4 +1,3 @@
-
 generator client {
   provider = "prisma-client"
   output   = "../generated/prisma"
@@ -9,16 +8,20 @@ datasource db {
 }
 
 model User {
-  id            String    @id
+  id            String     @id
   name          String
   email         String
-  emailVerified Boolean   @default(false)
+  emailVerified Boolean    @default(false)
   image         String?
-  createdAt     DateTime  @default(now())
-  updatedAt     DateTime  @updatedAt
+  createdAt     DateTime   @default(now())
+  updatedAt     DateTime   @updatedAt
   sessions      Session[]
   accounts      Account[]
   business      Business?
+  twoFactor     TwoFactor?
+  chats         Chat[]
+
+  twoFactorEnabled Boolean @default(false)
 
   termsAcceptedAt DateTime?
 
@@ -62,6 +65,19 @@ model Account {
   @@map("account")
 }
 
+model TwoFactor {
+  id                      String    @id
+  secret                  String
+  backupCodes             String
+  userId                  String    @unique
+  user                    User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  verified                Boolean   @default(true)
+  failedVerificationCount Int       @default(0)
+  lockedUntil             DateTime?
+
+  @@map("two_factor")
+}
+
 model Verification {
   id         String   @id
   identifier String
@@ -74,7 +90,6 @@ model Verification {
   @@map("verification")
 }
 
-/// Dipakai Better Auth untuk membatasi percobaan masuk, daftar, dan reset.
 model RateLimit {
   id          String @id
   key         String @unique
@@ -102,6 +117,7 @@ model Business {
   hasEmployees  Boolean
   employeeCount Int?
   pbjtStatus    String
+  pbjtRate      Float     @default(10)
   deedNumber    String?
   deedDate      DateTime? @db.Date
   notaryName    String?
@@ -111,4 +127,34 @@ model Business {
   updatedAt     DateTime  @updatedAt
 
   @@map("business")
+}
+
+model Chat {
+  id        String     @db.VarChar(64)
+  userId    String
+  user      User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  title     String
+  createdAt DateTime   @default(now())
+  updatedAt DateTime
+  turns     ChatTurn[]
+
+  @@id([userId, id])
+  @@index([userId, updatedAt])
+  @@map("chat")
+}
+
+model ChatTurn {
+  id         Int      @id @default(autoincrement())
+  userId     String
+  chatId     String   @db.VarChar(64)
+  chat       Chat     @relation(fields: [userId, chatId], references: [userId, id], onDelete: Cascade)
+  question   String
+  attachment String?
+  answer     String
+  parts      Json
+  isVerified Boolean
+  createdAt  DateTime @default(now())
+
+  @@index([userId, chatId, id])
+  @@map("chat_turn")
 }

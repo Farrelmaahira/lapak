@@ -1,19 +1,28 @@
 import type { Metadata } from "next";
+import { Suspense } from "react";
 import PageTemplate from "@/components/templates/page-template";
-import DownloadSptButton from "@/features/tax/components/download-spt-button";
-import SptOverview from "@/features/tax/components/spt-overview";
-import getSptDraft from "@/features/tax/server/spt.service";
+import Skeleton from "@/components/ui/skeleton/skeleton";
+import SptDownload from "@/features/tax/components/spt-download";
+import SptSection from "@/features/tax/components/spt-section";
+import SptSkeleton from "@/features/tax/components/spt-skeleton";
 
 export const metadata: Metadata = { title: "SPT" };
 
-export default async function SptPage() {
-  const draft = await getSptDraft();
+export default function SptPage() {
   return (
     <PageTemplate
       page="spt"
-      action={draft.months.length > 0 && <DownloadSptButton draft={draft} />}
+      action={
+        <Suspense
+          fallback={<Skeleton className="h-11 w-36 rounded-full bg-card" />}
+        >
+          <SptDownload />
+        </Suspense>
+      }
     >
-      <SptOverview draft={draft} />
+      <Suspense fallback={<SptSkeleton />}>
+        <SptSection />
+      </Suspense>
     </PageTemplate>
   );
 }

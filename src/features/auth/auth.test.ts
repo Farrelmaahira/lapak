@@ -1,6 +1,13 @@
 import { expect, it } from "vitest";
 import authErrorMessage from "./auth-error-message";
-import { loginSchema, registerSchema, resetPasswordSchema } from "./schema";
+import {
+  backupCodeSchema,
+  loginSchema,
+  registerSchema,
+  resetPasswordSchema,
+  totpSchema,
+} from "./schema";
+import { changePasswordSchema, currentPasswordSchema } from "./password-schema";
 
 const account = {
   name: "  Sari   O’Neil ",
@@ -43,5 +50,38 @@ it("ingat saya hanya aktif kalau true", () => {
   expect(loginSchema.parse(login).rememberMe).toBe(false);
   expect(loginSchema.parse({ ...login, rememberMe: "ya" }).rememberMe).toBe(false);
   expect(loginSchema.parse({ ...login, rememberMe: true }).rememberMe).toBe(true);
-  expect(resetPasswordSchema.safeParse({ newPassword: "lemah", token: "t" }).success).toBe(false);
+});
+
+it("kode 2FA dirapikan dan tidak bisa membawa trustDevice", () => {
+  expect(totpSchema.parse({ code: "123 456" }).code).toBe("123456");
+  expect(totpSchema.safeParse({ code: "12345" }).success).toBe(false);
+  for (const schema of [totpSchema, backupCodeSchema]) {
+    const code = schema === totpSchema ? "123456" : "aB3dE-fG7hJ";
+    expect(schema.safeParse({ code }).success).toBe(true);
+    expect(schema.safeParse({ code, trustDevice: true }).success).toBe(false);
+  }
+});
+
+it("reset password butuh kode cadangan dan password yang kuat", () => {
+  const body = {
+    email: "a@b.test",
+    code: "aB3dE-fG7hJ",
+    password: "rahasia1",
+    passwordConfirmation: "rahasia1",
+  };
+  const isResetValid = (change: object) =>
+    resetPasswordSchema.safeParse({ ...body, ...change }).success;
+  expect(isResetValid({})).toBe(true);
+  expect(isResetValid({ code: "" })).toBe(false);
+  expect(isResetValid({ passwordConfirmation: "lain1234" })).toBe(false);
+  const weak = { password: "lemah", passwordConfirmation: "lemah" };
+  expect(isResetValid(weak)).toBe(false);
+});
+
+it("ganti password wajib mengeluarkan perangkat lain dan menolak field asing", () => {
+  const body = { currentPassword: "lama1234", newPassword: "baru1234", revokeOtherSessions: true };
+  expect(changePasswordSchema.safeParse(body).success).toBe(true);
+  for (const change of [{ revokeOtherSessions: false }, { newPassword: "lemah" }, { userId: "x" }])
+    expect(changePasswordSchema.safeParse({ ...body, ...change }).success).toBe(false);
+  expect(currentPasswordSchema.safeParse({ password: "x", method: "otp" }).success).toBe(false);
 });

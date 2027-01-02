@@ -1,27 +1,32 @@
+import getProduct from "@/features/products/server/get-product";
 import ApiError from "@/lib/api/api-error";
 import store from "@/lib/dummy-store";
-import formatRupiah from "@/lib/format";
 import type { TaskDecision } from "../schema";
 import type { Decision } from "../types";
+import applyDecision from "./apply-decision";
 import getTask from "./get-task";
 
-export default async function decideTask(id: string, decision: TaskDecision): Promise<Decision> {
+export default async function decideTask(
+  id: string,
+  decision: TaskDecision,
+  by: string,
+): Promise<Decision> {
   const task = await getTask(id);
-  if (!task) throw new ApiError(404, "Tugas ini sudah diputusin");
+  const product =
+    task?.action?.kind === "pbjtStatus"
+      ? await getProduct(task.action.productId)
+      : undefined;
 
-  let note = task.amount === undefined ? task.detail : formatRupiah(task.amount);
-  if (decision.kind === "changed") {
-    if (task.amount === undefined) throw new ApiError(422, "Tugas ini tidak punya nominal");
-    note = `Dari ${note} jadi ${formatRupiah(decision.amount)}`;
+  if (!task || !store.tasks.some((other) => other.id === id)) {
+    throw new ApiError(404, "Tugas ini sudah diputusin");
   }
-
   const record: Decision = {
     id: crypto.randomUUID(),
     title: task.title,
-    kind: decision.kind,
-    by: store.business.owner,
+    by,
     at: new Date().toISOString(),
-    note,
+    action: task.action,
+    ...applyDecision(task, decision, product),
   };
   store.tasks = store.tasks.filter((other) => other.id !== id);
   store.decisions.unshift(record);

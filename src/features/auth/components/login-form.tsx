@@ -1,24 +1,23 @@
 "use client";
 
 import CheckField from "@/components/molecules/check-field";
-import IllustratedMessage from "@/components/molecules/illustrated-message";
 import TextField from "@/components/molecules/text-field";
 import useLoginForm from "../hooks/use-login-form";
 import AuthForm from "./auth-form";
 import AuthHeading from "./auth-heading";
 import PasswordField from "./password-field";
 import TextLink from "./text-link";
+import TwoFactorChallenge from "./two-factor-challenge";
+import TwoFactorSetup from "./two-factor-setup";
 
 export default function LoginForm() {
-  const { isUnverified, isPending, message, errors, onSubmit } = useLoginForm();
-  if (isUnverified) {
+  const form = useLoginForm();
+  const { challengedPassword, setup, setSetup } = form;
+  const { isPending, message, errors, onSubmit } = form;
+  if (setup) return <TwoFactorSetup setup={setup} />;
+  if (challengedPassword) {
     return (
-      <IllustratedMessage
-        heading="h1"
-        illustration="running"
-        title="Cek email kamu"
-        description="Akunmu belum aktif. Link verifikasi baru sudah kami kirim."
-      />
+      <TwoFactorChallenge password={challengedPassword} onSetup={setSetup} />
     );
   }
   return (

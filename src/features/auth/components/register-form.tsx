@@ -1,6 +1,5 @@
 "use client";
 
-import IllustratedMessage from "@/components/molecules/illustrated-message";
 import type { WizardStep } from "@/features/wizard/types";
 import Wizard from "@/features/wizard/components/wizard";
 import useRegister from "../hooks/use-register";
@@ -25,17 +24,7 @@ const STEPS: WizardStep[] = [
 ];
 
 export default function RegisterForm() {
-  const { isSent, isPending, message, register } = useRegister();
-  if (isSent) {
-    return (
-      <IllustratedMessage
-        heading="h1"
-        illustration="running"
-        title="Cek email kamu"
-        description="Buka link di email untuk mengaktifkan akun, lalu lanjut isi data usaha."
-      />
-    );
-  }
+  const { isPending, message, register } = useRegister();
   return (
     <Wizard
       getSteps={() => STEPS}

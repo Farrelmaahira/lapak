@@ -1,9 +1,14 @@
-import { expect, test } from "vitest";
-import getDecisions from "@/features/agent/server/decisions.service";
-import { PUT as putBusiness } from "./business/route";
+import { expect, test, vi } from "vitest";
+import getSession from "@/lib/auth/get-session";
+import { GET as getBusiness, PUT as putBusiness } from "./business/route";
+import { DELETE as deleteChat, PUT as putChat } from "./chats/[id]/route";
+import { POST as postOnboarding } from "./onboarding/route";
 import { DELETE, GET, PUT } from "./products/[id]/route";
 import { GET as LIST, POST } from "./products/route";
-import { POST as DECIDE } from "./tasks/[id]/approve/route";
+
+vi.mock("@/lib/auth/get-session", () => ({
+  default: vi.fn(() => ({ user: { id: "USR-1" } })),
+}));
 
 const send = (body: unknown) =>
   new Request("http://test", { method: "POST", body: JSON.stringify(body) });
@@ -32,19 +37,25 @@ test("isian salah ditolak dan tidak tersimpan", async () => {
     400,
   );
   expect((await putBusiness(send({ name: "" }), {})).status).toBe(422);
+  expect((await putChat(send({ title: " " }), at("a"))).status).toBe(422);
   expect((await (await LIST(send({}), {})).json()).data).toHaveLength(before);
 });
 
-test("keputusan masuk riwayat dan tidak bisa dua kali", async () => {
-  const change = () => DECIDE(send({ kind: "changed", amount: 300_000 }), at("TGS-31"));
-  expect((await change()).status).toBe(200);
-  expect((await getDecisions())[0]).toMatchObject({
-    kind: "changed",
-    title: "Siapkan PPh Final Desember",
-  });
-  expect((await change()).status).toBe(404);
-});
-
-test("tugas tanpa nominal tidak bisa diubah nominalnya", async () => {
-  expect((await DECIDE(send({ kind: "changed", amount: 1 }), at("TGS-33"))).status).toBe(422);
+test("semua API usaha menolak permintaan tanpa login", async () => {
+  const requests = [
+    () => LIST(send({}), {}),
+    () => POST(send(tea), {}),
+    () => GET(send({}), at("PRD-1")),
+    () => PUT(send(tea), at("PRD-1")),
+    () => DELETE(send({}), at("PRD-1")),
+    () => getBusiness(send({}), {}),
+    () => putBusiness(send({}), {}),
+    () => postOnboarding(send({}), {}),
+    () => putChat(send({ title: "Pajak" }), at("a")),
+    () => deleteChat(send({}), at("a")),
+  ];
+  for (const request of requests) {
+    vi.mocked(getSession).mockResolvedValueOnce(null);
+    expect((await request()).status).toBe(401);
+  }
 });

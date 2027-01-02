@@ -1,5 +1,7 @@
 import { z } from "zod";
+import digitsSchema from "@/lib/digits-schema";
 import textSchema from "@/lib/text-schema";
+import { currentPassword, newPassword, samePassword } from "./password-schema";
 
 const email = z
   .string("Email wajib diisi.")
@@ -8,22 +10,10 @@ const email = z
   .min(1, "Email wajib diisi.")
   .pipe(z.email("Email belum benar.").max(254, "Email maksimal 254 karakter."));
 
-const newPassword = z
-  .string("Password wajib diisi.")
-  .min(8, "Password minimal 8 karakter.")
-  .max(72, "Password maksimal 72 karakter.")
-  .regex(/\p{L}/u, "Password harus ada hurufnya.")
-  .regex(/\d/, "Password harus ada angkanya.");
-
 const isTrue = z
   .unknown()
   .optional()
   .transform((value) => value === true || value === "true");
-
-const samePassword = {
-  message: "Konfirmasi password belum sama.",
-  path: ["passwordConfirmation"],
-};
 
 const name = textSchema("Nama lengkap", 3, 100).pipe(
   z
@@ -42,10 +32,7 @@ const registerFields = z.strictObject({
 
 export const loginSchema = z.strictObject({
   email,
-  password: z
-    .string("Password wajib diisi.")
-    .min(1, "Password wajib diisi.")
-    .max(72, "Password maksimal 72 karakter."),
+  password: currentPassword,
   rememberMe: isTrue,
 });
 
@@ -60,14 +47,25 @@ export const registerSchema = registerFields.refine(
   samePassword,
 );
 
-export const forgotPasswordSchema = z.strictObject({ email });
+export const totpSchema = z.strictObject({ code: digitsSchema("Kode", 6) });
 
-/** Konfirmasi hanya dicek di form. Server menerima `newPassword` dan token dari link. */
-export const newPasswordFormSchema = z
-  .strictObject({ password: newPassword, passwordConfirmation: z.string("Ulangi password kamu.") })
-  .refine((value) => value.password === value.passwordConfirmation, samePassword);
+const backupCode = z
+  .string("Kode cadangan wajib diisi.")
+  .trim()
+  .regex(/^[a-zA-Z0-9]{5}-[a-zA-Z0-9]{5}$/, "Contoh kode cadangan: aB3dE-fG7hJ.");
 
-export const resetPasswordSchema = z.strictObject({
-  newPassword,
-  token: z.string().min(1).max(200),
-});
+export const backupCodeSchema = z.strictObject({ code: backupCode });
+
+export const resetPasswordSchema = z
+  .strictObject({
+    email,
+    code: backupCode,
+    password: newPassword,
+    passwordConfirmation: z.string("Ulangi password kamu."),
+  })
+  .refine(
+    (value) => value.password === value.passwordConfirmation,
+    samePassword,
+  );
+
+export type ResetPasswordInput = z.infer<typeof resetPasswordSchema>;

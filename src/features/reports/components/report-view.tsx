@@ -21,7 +21,11 @@ export default function ReportView({ data }: ReportViewProps) {
       <div className="flex flex-wrap items-center justify-between gap-3">
         <TabsList>
           {KINDS.map(({ value, label }) => (
-            <TabsTrigger key={value} value={value} className="max-sm:px-2.5">
+            <TabsTrigger
+              key={value}
+              value={value}
+              className="max-sm:px-2.5 max-[22rem]:px-1.5"
+            >
               {label}
             </TabsTrigger>
           ))}

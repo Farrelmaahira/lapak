@@ -9,6 +9,7 @@ export const saleSchema = z.object({
   method: z.enum(PAYMENT_METHODS),
   total: z.number().int().nonnegative(),
   isPbjt: z.boolean(),
+  isDuplicate: z.boolean().optional(),
 });
 
 export type Sale = z.infer<typeof saleSchema>;

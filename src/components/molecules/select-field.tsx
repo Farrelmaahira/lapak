@@ -24,7 +24,7 @@ export default function SelectField(props: SelectFieldProps) {
       <Select name={name} defaultValue={defaultValue ?? null}>
         <SelectTrigger
           id={name}
-          className="w-full"
+          className="w-full rounded-2xl md:text-sm"
           aria-invalid={!!errors}
           aria-describedby={errors ? messageId : undefined}
         >

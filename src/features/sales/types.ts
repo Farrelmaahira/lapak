@@ -14,11 +14,15 @@ export interface DailySale {
   total: number;
 }
 
-export interface SalesData {
-  year: number;
-  summary: SalesSummary;
+export interface SalesRecords {
   days: DailySale[];
   monthly: ChartDatum[];
   methods: ChartDatum[];
   recent: Sale[];
+  todayCount: number;
+}
+
+export interface SalesData extends Omit<SalesRecords, "todayCount"> {
+  year: number;
+  summary: SalesSummary;
 }

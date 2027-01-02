@@ -10,13 +10,16 @@ import BreadcrumbList from "@/components/ui/breadcrumb/breadcrumb-list";
 import BreadcrumbPage from "@/components/ui/breadcrumb/breadcrumb-page";
 import BreadcrumbSeparator from "@/components/ui/breadcrumb/breadcrumb-separator";
 import findPage from "@/config/find-page";
+import pages from "@/config/pages";
 
 const ACTIONS: Record<string, string> = { new: "Tambah", edit: "Ubah", delete: "Hapus" };
 
 export default function PageBreadcrumb() {
   const pathname = usePathname();
   const { href, menu } = findPage(pathname);
-  const action = ACTIONS[pathname.split("/").at(-1) ?? ""];
+  const action = pathname.startsWith(`${pages.ask.href}/`)
+    ? "Obrolan"
+    : ACTIONS[pathname.split("/").at(-1) ?? ""];
   return (
     <Breadcrumb>
       <BreadcrumbList className="flex-nowrap font-medium whitespace-nowrap sm:gap-2">
@@ -26,10 +29,10 @@ export default function PageBreadcrumb() {
         </BreadcrumbSeparator>
         {action && (
           <>
-            <BreadcrumbItem>
+            <BreadcrumbItem className="max-[23rem]:hidden">
               <BreadcrumbLink render={<Link href={href} />}>{menu}</BreadcrumbLink>
             </BreadcrumbItem>
-            <BreadcrumbSeparator>
+            <BreadcrumbSeparator className="max-[23rem]:hidden">
               <Icons.slash />
             </BreadcrumbSeparator>
           </>
