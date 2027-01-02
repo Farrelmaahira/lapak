@@ -38,36 +38,37 @@ Pengguna utama adalah **pemilik usaha makanan dan minuman perorangan** yang puny
 
 | Prioritas | Isi |
 | --- | --- |
-| P0, wajib untuk demo | Akun, data usaha, menu, kasir web, penjualan, Beranda, pemantau omzet, halaman pajak, agen dengan persetujuan, draf SPT, riwayat |
-| P1, jika sempat | Saring penjualan per tanggal, grafik Laporan dari database |
+| P0, wajib untuk demo | Akun, data usaha, menu, kasir web, impor CSV, penjualan, Beranda, pemantau omzet, halaman pajak, agen dengan persetujuan, draf SPT, riwayat |
+| P1, jika sempat | Sinkronisasi Bayarin, saring penjualan per tanggal, grafik Laporan dari database |
 | Sudah jadi | Landing page, lupa password |
-| Tidak masuk versi ini | Lapor dan bayar lewat Coretax, badan usaha, akun kasir terpisah, integrasi aplikasi kasir Flutter, mode luring, multi cabang, stok, payment gateway, PPN, PPh 21, PPh 22 |
+| Tidak masuk versi ini | Lapor dan bayar lewat Coretax, badan usaha, akun kasir terpisah, mode luring, multi cabang, stok, payment gateway, PPN, PPh 21, PPh 22 |
 
 ## Alur pengguna dan fitur
 
-Pengguna baru harus lolos verifikasi email dan mengisi data usaha sebelum masuk Beranda.
+Pengguna baru mengisi data usaha sebelum masuk Beranda.
 
 1. Daftar: nama, email, password, konfirmasi, persetujuan syarat.
-2. Verifikasi email lewat link.
-3. Isi data usaha: identitas, lokasi, data pajak, lalu karyawan dan status PBJT.
-4. Masuk Beranda dan isi daftar menu.
-5. Catat penjualan di kasir.
-6. Minta agen menyiapkan pajak, lalu putuskan usulannya.
+2. Isi data usaha: identitas, lokasi, data pajak, lalu karyawan dan status PBJT.
+3. Masuk Beranda dan isi daftar menu.
+4. Catat penjualan di kasir, atau impor CSV dari aplikasi kasir lain.
+5. Minta agen menyiapkan pajak, lalu putuskan usulannya.
 
-Juri memakai akun demo yang sudah terverifikasi dan berisi data contoh.
+Juri memakai akun demo yang sudah berisi data contoh.
 
 | ID | Fitur | Dianggap selesai jika | Status 2 Januari | Prioritas |
 | --- | --- | --- | --- | --- |
-| F01 | Akun dan sesi | Email wajib terverifikasi, pesan gagal bersifat umum, login dibatasi 5 percobaan per menit | Jadi | P0 |
-| F02 | Data usaha | NIB 13 digit, NPWP 16 digit atau kosong, hanya usaha perorangan | Jadi, perlu disesuaikan | P0 |
+| F01 | Akun dan sesi | Pesan gagal bersifat umum, login dibatasi 5 percobaan per menit, kode Google Authenticator boleh dinyalakan, lupa password memakai kode cadangan | Jadi | P0 |
+| F02 | Data usaha | NIB 13 digit, NPWP 16 digit atau kosong, hanya usaha perorangan | Jadi | P0 |
 | F03 | Menu | Pemilik bisa menambah, mengubah, menghapus, dan menandai objek PBJT | Tampilan jadi, data contoh | P0 |
-| F04 | Kasir | Total dihitung server, cara bayar wajib dipilih, transaksi tidak tersimpan dua kali | Belum ada | P0 |
+| F04 | Kasir | Total dihitung server, cara bayar wajib dipilih, transaksi tidak tersimpan dua kali | Tampilan jadi, data contoh | P0 |
 | F05 | Penjualan | Transaksi dari kasir langsung masuk daftar dan rekap | Tampilan jadi, data contoh | P0 |
 | F06 | Beranda | Menampilkan omzet hari dan bulan ini serta kartu tugas | Tampilan jadi, data contoh | P0 |
 | F07 | Pajak | PPh Final dan PBJT per bulan tampil dengan langkah hitungnya, beserta jarak ke batas Rp500 juta dan Rp4,8 miliar | Tampilan jadi, data contoh | P0 |
 | F08 | Riwayat | Setiap keputusan tercatat dengan pelaku, waktu, dan alasan | Tampilan jadi, data contoh | P0 |
 | F09 | Draf SPT | Rekap setahun tersedia untuk ditinjau dan disetujui | Tampilan jadi, data contoh | P0 |
-| F10 | Tanya agen | Perintah "siapkan pajak Desember" membuat agen memanggil alat yang terlihat di layar, lalu meminta persetujuan. Pertanyaan dijawab memakai data usaha sendiri | Tampilan jadi, jawaban contoh | P0 |
+| F10 | Tanya agen | Perintah "siapkan pajak Desember" membuat agen memanggil alat yang terlihat di layar, lalu meminta persetujuan. Pertanyaan dijawab memakai data usaha sendiri | Jadi, data contoh | P0 |
+| F11 | Impor CSV | Pemilik mencocokkan kolom file dari aplikasi kasir lain, memeriksa total dan baris yang salah, lalu menyimpan. File yang sama tidak masuk dua kali | Tampilan jadi, data contoh | P0 |
+| F12 | Sinkronisasi Bayarin | Transaksi dari aplikasi kasir Bayarin masuk ke Jualan lewat akun LAPAK, tanpa tercatat dua kali | Belum ada | P1 |
 
 ## Agen AI dan aturan pajak
 
@@ -238,12 +239,11 @@ Batas pengumpulan 6 Januari 2027 pukul 23.59 WIB. Target kirim pukul **20.00**.
 - [ ] Rumus PPh Final dan PBJT beserta tesnya
 
 **Falih**
-- [ ] Halaman kasir memakai data contoh
-- [ ] Form data usaha: hanya Perorangan, NPWP boleh kosong
+- [x] Halaman kasir memakai data contoh
+- [x] Form data usaha: hanya Perorangan, NPWP boleh kosong
 
 **Yuta (Jan)**
 - [ ] Deploy ke Vercel dan sambungkan PostgreSQL
-- [ ] Atur pengiriman email verifikasi
 - [ ] Satu alat agen berhasil dipanggil Gemini
 
 **Selesai kalau:** tim terdaftar, link live terbuka, dan tes rumus pajak lolos.
@@ -256,7 +256,8 @@ Batas pengumpulan 6 Januari 2027 pukul 23.59 WIB. Target kirim pukul **20.00**.
 - [ ] Data demo Kedai Senja
 
 **Falih**
-- [ ] Kasir tersambung ke API penjualan
+- [x] Kasir tersambung ke API penjualan
+- [x] Impor CSV dari aplikasi kasir lain
 - [ ] Beranda, Jualan, Pajak, dan Usahaku menampilkan data database
 
 **Yuta (Jan)**
@@ -273,9 +274,9 @@ Batas pengumpulan 6 Januari 2027 pukul 23.59 WIB. Target kirim pukul **20.00**.
 - [ ] Cara mengembalikan data demo ke awal
 
 **Falih**
-- [ ] Halaman agen menampilkan alat yang dipanggil dan kartu persetujuan
-- [ ] Pilihan status PBJT, serta kolom alasan di "Ubah nominal"
-- [ ] Persetujuan draf SPT
+- [x] Halaman agen menampilkan alat yang dipanggil dan kartu persetujuan
+- [x] Pilihan status PBJT, serta kolom alasan di "Ubah nominal"
+- [x] Persetujuan draf SPT
 
 **Yuta (Jan)**
 - [ ] Agen berhenti setelah membuat usulan, lalu lanjut setelah diputuskan
@@ -327,15 +328,14 @@ Batas pengumpulan 6 Januari 2027 pukul 23.59 WIB. Target kirim pukul **20.00**.
 | Risiko | Penanganan |
 | --- | --- |
 | Waktu tidak cukup | P1 dipotong lebih dulu. Kasir, rumus pajak, pemanggilan alat, dan persetujuan tidak boleh dipotong |
-| Email verifikasi tidak sampai karena domain pengirim belum terverifikasi | Uji di hari pertama, siapkan akun demo |
 | Agen salah mengartikan data | Angka dari fungsi kode dan wajib disetujui pemilik |
-| Kuota Gemini habis saat penilaian | Batasi pemakaian per pengguna, pantau sampai 19 Januari |
+| Kuota Gemini habis saat penilaian | Aktifkan tagihan sebelum demo, batasi pemakaian per pengguna, pantau sampai 19 Januari |
 | Keputusan satu juri terlihat oleh juri lain | Data demo bisa dikembalikan ke awal |
 | Aturan PBJT berbeda per daerah | Tarif dan batas disimpan per daerah |
 
 ### Sudah diputuskan
 
-- [x] Aplikasi kasir Flutter tidak diintegrasikan di versi ini
+- [x] LAPAK dan Bayarin tetap dua aplikasi. Transaksi masuk lewat kasir web, impor CSV, atau sinkronisasi Bayarin
 - [x] Model AI: `gemini-3.8-flash`
 - [x] Agen bekerja saat diminta pemilik, tanpa jadwal otomatis
 

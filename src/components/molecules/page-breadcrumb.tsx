@@ -12,7 +12,12 @@ import BreadcrumbSeparator from "@/components/ui/breadcrumb/breadcrumb-separator
 import findPage from "@/config/find-page";
 import pages from "@/config/pages";
 
-const ACTIONS: Record<string, string> = { new: "Tambah", edit: "Ubah", delete: "Hapus" };
+const ACTIONS: Record<string, string> = {
+  new: "Tambah",
+  edit: "Ubah",
+  delete: "Hapus",
+  import: "Impor",
+};
 
 export default function PageBreadcrumb() {
   const pathname = usePathname();

@@ -6,6 +6,7 @@ import { DELETE as deleteChat, PUT as putChat } from "./chats/[id]/route";
 import { POST as postOnboarding } from "./onboarding/route";
 import { DELETE, GET, PUT } from "./products/[id]/route";
 import { GET as LIST, POST } from "./products/route";
+import { POST as IMPORT } from "./sales/import/route";
 import { POST as SELL } from "./sales/route";
 
 vi.mock("@/lib/auth/get-session", () => ({
@@ -56,6 +57,7 @@ test("semua API usaha menolak permintaan tanpa login", async () => {
     () => putChat(send({ title: "Pajak" }), at("a")),
     () => deleteChat(send({}), at("a")),
     () => SELL(send({}), {}),
+    () => IMPORT(send({}), {}),
   ];
   for (const request of requests) {
     vi.mocked(getSession).mockResolvedValueOnce(null);

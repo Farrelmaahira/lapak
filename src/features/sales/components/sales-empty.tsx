@@ -5,7 +5,7 @@ export default function SalesEmpty() {
     <EmptyState
       illustration="sitting"
       title="Belum ada jualan"
-      description="Transaksi pertamamu akan muncul di sini."
+      description="Catat lewat kasir, atau impor CSV dari POS lamamu."
     />
   );
 }

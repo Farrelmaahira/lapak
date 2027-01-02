@@ -8,11 +8,13 @@ interface FilePickerProps {
   label: string;
   accept: string;
   isDisabled?: boolean;
+  /** Hanya satu file, dan labelnya tampil sebagai tulisan di tombol. */
+  isSingle?: boolean;
   onPick: (files: File[]) => void;
 }
 
 export default function FilePicker(props: FilePickerProps) {
-  const { label, accept, isDisabled, onPick } = props;
+  const { label, accept, isDisabled, isSingle, onPick } = props;
   const input = useRef<HTMLInputElement>(null);
   const pick = (event: ChangeEvent<HTMLInputElement>) => {
     onPick([...(event.target.files ?? [])]);
@@ -24,20 +26,21 @@ export default function FilePicker(props: FilePickerProps) {
         ref={input}
         type="file"
         accept={accept}
-        multiple
+        multiple={!isSingle}
         hidden
         onChange={pick}
       />
       <Button
         type="button"
-        variant="outline"
-        size="icon"
-        className="size-11"
+        variant={isSingle ? "default" : "outline"}
+        size={isSingle ? "default" : "icon"}
+        className={isSingle ? undefined : "size-11"}
         aria-label={label}
         disabled={isDisabled}
         onClick={() => input.current?.click()}
       >
         <Icons.attach aria-hidden />
+        {isSingle && label}
       </Button>
     </>
   );
