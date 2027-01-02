@@ -1,4 +1,3 @@
-
 generator client {
   provider = "prisma-client"
   output   = "../generated/prisma"
@@ -9,18 +8,23 @@ datasource db {
 }
 
 model User {
-  id            String    @id
+  id            String        @id
   name          String
   email         String
-  emailVerified Boolean   @default(false)
+  emailVerified Boolean       @default(false)
   image         String?
-  createdAt     DateTime  @default(now())
-  updatedAt     DateTime  @updatedAt
+  createdAt     DateTime      @default(now())
+  updatedAt     DateTime      @updatedAt
   sessions      Session[]
   accounts      Account[]
   business      Business?
+  membership    Membership?
+  sales         Sale[]
+  approvalLogs  ApprovalLog[]
 
   termsAcceptedAt DateTime?
+  /// Penanda internal. Tidak boleh diisi dari form daftar.
+  isAdmin         Boolean   @default(false)
 
   @@unique([email])
   @@map("user")
@@ -107,8 +111,200 @@ model Business {
   notaryName    String?
   decreeNumber  String?
   decreeDate    DateTime? @db.Date
+  /// Tarif PBJT daerah dalam persen, misalnya 10.00. Kosong berarti belum diisi.
+  pbjtRate      Decimal?  @db.Decimal(5, 2)
+  /// Akhir masa peralihan PPh Final untuk badan usaha yang dibatasi waktu.
+  pphFinalUntil DateTime? @db.Date
+  /// Simulasi verifikasi: diisi waktu selesai (sekitar 5 menit ke depan). Lolos jika sudah lewat.
+  verifiedAt    DateTime?
   createdAt     DateTime  @default(now())
   updatedAt     DateTime  @updatedAt
 
+  memberships  Membership[]
+  products     Product[]
+  sales        Sale[]
+  taxPeriods   TaxPeriod[]
+  agentTasks   AgentTask[]
+  approvalLogs ApprovalLog[]
+
   @@map("business")
+}
+
+enum MemberRole {
+  OWNER
+  CASHIER
+}
+
+/// Peran per usaha. Satu akun hanya untuk satu usaha.
+model Membership {
+  id         String     @id @default(cuid())
+  userId     String     @unique
+  user       User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  businessId String
+  business   Business   @relation(fields: [businessId], references: [id], onDelete: Cascade)
+  role       MemberRole
+  createdAt  DateTime   @default(now())
+
+  @@index([businessId])
+  @@map("membership")
+}
+
+// Semua nominal dalam rupiah bulat.
+
+model Product {
+  id         String     @id @default(cuid())
+  businessId String
+  business   Business   @relation(fields: [businessId], references: [id], onDelete: Cascade)
+  name       String
+  price      Decimal    @db.Decimal(15, 0)
+  isPbjt     Boolean
+  isActive   Boolean    @default(true)
+  createdAt  DateTime   @default(now())
+  updatedAt  DateTime   @updatedAt
+  saleItems  SaleItem[]
+
+  @@index([businessId, isActive])
+  @@map("product")
+}
+
+enum PaymentMethod {
+  QRIS
+  Tunai
+  Transfer
+}
+
+model Sale {
+  id             String         @id @default(cuid())
+  businessId     String
+  business       Business       @relation(fields: [businessId], references: [id], onDelete: Cascade)
+  cashierId      String?
+  cashier        User?          @relation(fields: [cashierId], references: [id], onDelete: SetNull)
+  /// Dibuat kasir web sekali per transaksi, supaya kirim ulang tidak tersimpan dua kali.
+  idempotencyKey String
+  /// Kosong berarti belum lengkap, dan dicari oleh pengecekan kelengkapan agen.
+  method         PaymentMethod?
+  /// Omzet, tanpa PBJT.
+  subtotal       Decimal        @db.Decimal(15, 0)
+  /// Tarif saat dijual, dalam persen.
+  pbjtRate       Decimal        @default(0) @db.Decimal(5, 2)
+  pbjtAmount     Decimal        @default(0) @db.Decimal(15, 0)
+  /// subtotal + pbjtAmount, yang dibayar pembeli.
+  total          Decimal        @db.Decimal(15, 0)
+  soldAt         DateTime       @default(now())
+  createdAt      DateTime       @default(now())
+  items          SaleItem[]
+
+  @@unique([businessId, idempotencyKey])
+  @@index([businessId, soldAt])
+  @@index([cashierId])
+  @@map("sale")
+}
+
+/// Nama, harga, dan tanda PBJT disalin dari menu saat dijual.
+model SaleItem {
+  id        String   @id @default(cuid())
+  saleId    String
+  sale      Sale     @relation(fields: [saleId], references: [id], onDelete: Cascade)
+  productId String?
+  product   Product? @relation(fields: [productId], references: [id], onDelete: SetNull)
+  name      String
+  unitPrice Decimal  @db.Decimal(15, 0)
+  quantity  Int
+  lineTotal Decimal  @db.Decimal(15, 0)
+  isPbjt    Boolean
+
+  @@index([saleId])
+  @@index([productId])
+  @@map("sale_item")
+}
+
+/// Hitungan pajak satu bulan beserta dasarnya.
+model TaxPeriod {
+  id              String      @id @default(cuid())
+  businessId      String
+  business        Business    @relation(fields: [businessId], references: [id], onDelete: Cascade)
+  year            Int
+  month           Int
+  omzet           Decimal     @db.Decimal(15, 0)
+  /// Omzet Januari sampai bulan ini, untuk batas Rp500 juta.
+  cumulativeOmzet Decimal     @db.Decimal(15, 0)
+  /// Ketiga kolom PPh Final kosong jika usaha tidak berhak.
+  pphFinalBase    Decimal?    @db.Decimal(15, 0)
+  pphFinalRate    Decimal?    @db.Decimal(5, 2)
+  pphFinalAmount  Decimal?    @db.Decimal(15, 0)
+  pbjtBase        Decimal     @default(0) @db.Decimal(15, 0)
+  pbjtAmount      Decimal     @default(0) @db.Decimal(15, 0)
+  calculatedAt    DateTime    @default(now())
+  agentTasks      AgentTask[]
+
+  @@unique([businessId, year, month])
+  @@map("tax_period")
+}
+
+enum TaskType {
+  PPH_FINAL
+  PBJT
+  DATA_COMPLETENESS
+  SPT_DRAFT
+}
+
+enum TaskStatus {
+  PENDING
+  APPROVED
+  REJECTED
+}
+
+model AgentTask {
+  id          String        @id @default(cuid())
+  businessId  String
+  business    Business      @relation(fields: [businessId], references: [id], onDelete: Cascade)
+  taxPeriodId String?
+  taxPeriod   TaxPeriod?    @relation(fields: [taxPeriodId], references: [id], onDelete: SetNull)
+  type        TaskType
+  status      TaskStatus    @default(PENDING)
+  /// Misalnya "PBJT:2026-12". Mencegah tugas PENDING kembar, dikosongkan saat diputuskan.
+  pendingKey  String?
+  title       String
+  detail      String
+  reason      String
+  /// Dasar hitung: daftar { label, value, strong? }.
+  steps       Json?
+  amount      Decimal?      @db.Decimal(15, 0)
+  createdAt   DateTime      @default(now())
+  updatedAt   DateTime      @updatedAt
+  logs        ApprovalLog[]
+
+  @@unique([businessId, pendingKey])
+  @@index([businessId, status, createdAt])
+  @@index([taxPeriodId])
+  @@map("agent_task")
+}
+
+enum ApprovalAction {
+  CHANGED
+  APPROVED
+  REJECTED
+}
+
+/// Jejak keputusan. Hanya ditambah, tidak pernah diubah.
+model ApprovalLog {
+  id           String         @id @default(cuid())
+  businessId   String
+  business     Business       @relation(fields: [businessId], references: [id], onDelete: Cascade)
+  taskId       String
+  task         AgentTask      @relation(fields: [taskId], references: [id], onDelete: NoAction)
+  actorId      String?
+  actor        User?          @relation(fields: [actorId], references: [id], onDelete: SetNull)
+  /// Disalin, supaya pelaku tetap terbaca setelah akunnya dihapus.
+  actorName    String
+  action       ApprovalAction
+  amountBefore Decimal?       @db.Decimal(15, 0)
+  amountAfter  Decimal?       @db.Decimal(15, 0)
+  note         String?
+  createdAt    DateTime       @default(now())
+
+  @@index([businessId, createdAt])
+  @@index([taskId])
+  @@index([actorId])
+  @@map("approval_log")
 }
