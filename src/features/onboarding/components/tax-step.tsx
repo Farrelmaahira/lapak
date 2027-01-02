@@ -18,6 +18,7 @@ export default function TaxStep({ values, errors }: StepFieldsProps) {
       <TextField
         name="npwp"
         label="NPWP"
+        hint="Boleh kosong. Baru wajib sebelum draf SPT disusun."
         placeholder="16 digit"
         inputMode="numeric"
         autoComplete="off"

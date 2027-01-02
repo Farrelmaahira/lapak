@@ -23,10 +23,17 @@ export default function SalesTable({ sales }: SalesTableProps) {
           <TableHead className="text-right">Total</TableHead>
         </TableRow>
       }
-      rows={sales.map(({ id, time, items, method, total, isPbjt }) => (
+      rows={sales.map(({ id, time, items, method, total, isPbjt, isDuplicate }) => (
         <TableRow key={id}>
           <TableCell>{formatDate(time)}</TableCell>
-          <TableCell className="font-medium">{items}</TableCell>
+          <TableCell className="font-medium">
+            {isDuplicate && (
+              <StatusBadge tone="warning" className="mr-3">
+                Dobel, tidak dihitung
+              </StatusBadge>
+            )}
+            {items}
+          </TableCell>
           <TableCell>{method}</TableCell>
           <TableCell>
             <StatusBadge tone={isPbjt ? "success" : "neutral"}>

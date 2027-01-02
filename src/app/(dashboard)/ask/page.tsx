@@ -1,14 +1,18 @@
 import type { Metadata } from "next";
+import { Suspense } from "react";
 import PageTemplate from "@/components/templates/page-template";
-import ChatPanel from "@/features/agent/components/chat-panel";
-import getAnswers from "@/features/agent/server/answers.service";
+import ChatListSkeleton from "@/features/agent/components/chat-list-skeleton";
+import ChatSection from "@/features/agent/components/chat-section";
+import NewChatButton from "@/features/agent/components/new-chat-button";
 
 export const metadata: Metadata = { title: "Bendahara" };
 
-export default async function AskPage() {
+export default function AskPage() {
   return (
-    <PageTemplate page="ask">
-      <ChatPanel answers={await getAnswers()} />
+    <PageTemplate page="ask" action={<NewChatButton />}>
+      <Suspense fallback={<ChatListSkeleton />}>
+        <ChatSection />
+      </Suspense>
     </PageTemplate>
   );
 }

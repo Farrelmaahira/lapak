@@ -1,16 +1,15 @@
 import { useState } from "react";
 import useSubmit from "@/hooks/use-submit";
 import useZodForm from "@/hooks/use-zod-form";
-import { authClient } from "@/lib/auth-client";
-import authRequest from "../auth-request";
-import { newPasswordFormSchema } from "../schema";
+import api from "@/lib/api-client";
+import { resetPasswordSchema } from "../schema";
 
-export default function useResetPasswordForm(token: string) {
+export default function useResetPasswordForm() {
   const [isDone, setIsDone] = useState(false);
   const { run, isPending, message } = useSubmit();
-  const { errors, onSubmit } = useZodForm(newPasswordFormSchema, ({ password }) =>
+  const { errors, onSubmit } = useZodForm(resetPasswordSchema, (body) =>
     run(async () => {
-      await authRequest(authClient.resetPassword({ newPassword: password, token }));
+      await api("/reset-password", { method: "POST", body });
       setIsDone(true);
     }),
   );

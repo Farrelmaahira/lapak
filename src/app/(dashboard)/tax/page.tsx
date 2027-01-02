@@ -1,14 +1,17 @@
 import type { Metadata } from "next";
+import { Suspense } from "react";
 import PageTemplate from "@/components/templates/page-template";
-import TaxOverview from "@/features/tax/components/tax-overview";
-import getTax from "@/features/tax/server/tax.service";
+import TaxSection from "@/features/tax/components/tax-section";
+import TaxSkeleton from "@/features/tax/components/tax-skeleton";
 
 export const metadata: Metadata = { title: "Pajak" };
 
-export default async function TaxPage() {
+export default function TaxPage() {
   return (
     <PageTemplate page="tax">
-      <TaxOverview tax={await getTax()} />
+      <Suspense fallback={<TaxSkeleton />}>
+        <TaxSection />
+      </Suspense>
     </PageTemplate>
   );
 }

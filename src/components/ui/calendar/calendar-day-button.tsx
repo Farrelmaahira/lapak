@@ -1,11 +1,17 @@
 "use client";
 
 import * as React from "react";
-import { type DayButton, type Locale, getDefaultClassNames } from "react-day-picker";
+import {
+  type DayButton,
+  type Locale,
+  getDefaultClassNames,
+} from "react-day-picker";
 import Button from "@/components/ui/button/button";
 import cn from "@/lib/cn";
 
-interface CalendarDayButtonProps extends React.ComponentProps<typeof DayButton> {
+interface CalendarDayButtonProps extends React.ComponentProps<
+  typeof DayButton
+> {
   locale?: Partial<Locale>;
 }
 

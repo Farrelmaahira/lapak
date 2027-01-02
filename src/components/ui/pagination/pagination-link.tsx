@@ -1,3 +1,4 @@
+import Link from "next/link";
 import * as React from "react";
 import Button from "@/components/ui/button/button";
 import cn from "@/lib/cn";
@@ -5,7 +6,7 @@ import cn from "@/lib/cn";
 type PaginationLinkProps = {
   isActive?: boolean;
 } & Pick<React.ComponentProps<typeof Button>, "size"> &
-  React.ComponentProps<"a">;
+  React.ComponentProps<typeof Link>;
 
 export default function PaginationLink({
   className,
@@ -20,7 +21,7 @@ export default function PaginationLink({
       className={cn(className)}
       nativeButton={false}
       render={
-        <a
+        <Link
           aria-current={isActive ? "page" : undefined}
           data-slot="pagination-link"
           data-active={isActive}

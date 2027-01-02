@@ -1,0 +1,2 @@
+-- AlterTable
+ALTER TABLE "business" ADD COLUMN     "pbjtRate" DOUBLE PRECISION NOT NULL DEFAULT 10;

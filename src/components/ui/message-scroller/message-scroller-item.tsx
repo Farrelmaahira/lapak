@@ -18,7 +18,7 @@ export default function MessageScrollerItem({
       data-slot="message-scroller-item"
       scrollAnchor={scrollAnchor}
       className={cn(
-        "min-w-0 shrink-0 [contain-intrinsic-size:auto_10rem] [content-visibility:auto]",
+        "-m-px min-w-0 shrink-0 p-px [contain-intrinsic-size:auto_10rem] [content-visibility:auto]",
         className,
       )}
       {...props}

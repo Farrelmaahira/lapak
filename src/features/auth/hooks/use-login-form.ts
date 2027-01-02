@@ -5,21 +5,31 @@ import useZodForm from "@/hooks/use-zod-form";
 import { authClient } from "@/lib/auth-client";
 import authRequest from "../auth-request";
 import { loginSchema } from "../schema";
+import type { TwoFactorSetup } from "../types";
 
 export default function useLoginForm() {
   const router = useRouter();
-  const [isUnverified, setIsUnverified] = useState(false);
+  const [challengedPassword, setChallengedPassword] = useState("");
+  const [setup, setSetup] = useState<TwoFactorSetup | null>(null);
   const { run, isPending, message } = useSubmit();
   const { errors, onSubmit } = useZodForm(loginSchema, (body) =>
     run(async () => {
-      if (await authRequest(authClient.signIn.email(body), "EMAIL_NOT_VERIFIED")) {
-        setIsUnverified(true);
+      const result = await authRequest(authClient.signIn.email(body));
+      if ("twoFactorRedirect" in result) {
+        setChallengedPassword(body.password);
         return;
       }
-      // Yang data usahanya sudah lengkap diteruskan ke dashboard dari sana.
       router.push("/onboarding");
       router.refresh();
     }),
   );
-  return { isUnverified, isPending, message, errors, onSubmit };
+  return {
+    challengedPassword,
+    setup,
+    setSetup,
+    isPending,
+    message,
+    errors,
+    onSubmit,
+  };
 }

@@ -2,7 +2,10 @@ import type { ActionToastProps } from "@/components/molecules/action-toast";
 import formatRupiah from "@/lib/format";
 import type { TaskDecision } from "./schema";
 
-export default function decisionMessage(decision: TaskDecision, task: string): ActionToastProps {
+export default function decisionMessage(
+  decision: TaskDecision,
+  task: string,
+): ActionToastProps {
   switch (decision.kind) {
     case "approved":
       return {
@@ -15,6 +18,12 @@ export default function decisionMessage(decision: TaskDecision, task: string): A
         illustration: "sitting-reading",
         title: "Nominal diubah dan disetujui",
         description: `${task} jadi ${formatRupiah(decision.amount)}.`,
+      };
+    case "pbjtStatus":
+      return {
+        illustration: "dancing",
+        title: "Status PBJT disimpan",
+        description: `Pilihanmu ${decision.isPbjt ? "kena" : "tidak kena"} PBJT sudah tercatat di Riwayat.`,
       };
     case "rejected":
       return {

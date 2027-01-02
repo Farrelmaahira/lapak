@@ -1,5 +1,6 @@
 import { Bot, TextAlignEnd } from "lucide-react";
 import {
+  IconBell,
   IconAlertTriangle,
   IconArrowUp,
   IconBox,
@@ -22,7 +23,9 @@ import {
   IconHistory,
   IconInfoCircle,
   IconLayoutDashboard,
+  IconLogout,
   IconMessage,
+  IconPaperclip,
   IconPlus,
   IconReceiptTax,
   IconSearch,
@@ -37,6 +40,7 @@ import {
 
 const Icons = {
   add: IconPlus,
+  attach: IconPaperclip,
   brightness: IconBrightness,
   business: IconUser,
   calendar: IconCalendar,
@@ -55,8 +59,10 @@ const Icons = {
   help: IconHelpCircle,
   hide: IconEyeOff,
   history: IconHistory,
+  notification: IconBell,
   info: IconInfoCircle,
   menu: TextAlignEnd,
+  logout: IconLogout,
   money: IconCash,
   product: IconBox,
   report: IconChartBar,

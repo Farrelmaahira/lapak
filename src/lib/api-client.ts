@@ -1,4 +1,5 @@
 import ApiError from "./api/api-error";
+import readError from "./api/read-error";
 
 interface ApiOptions {
   method?: "GET" | "POST" | "PUT" | "DELETE";
@@ -14,10 +15,7 @@ export default async function api<T>(path: string, options: ApiOptions = {}): Pr
   }).catch(() => {
     throw new ApiError(0, "Koneksi terputus, coba lagi");
   });
+  if (!response.ok) throw await readError(response);
   const json = await response.json().catch(() => null);
-  if (!response.ok) {
-    const { message = "Server bermasalah, coba lagi", fields } = json?.error ?? {};
-    throw new ApiError(response.status, message, fields);
-  }
   return json?.data;
 }

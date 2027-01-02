@@ -9,6 +9,11 @@ const topLevelArrow =
   ":matches(VariableDeclaration[declarations.0.init.type='ArrowFunctionExpression'], ExportNamedDeclaration[declaration.declarations.0.init.type='ArrowFunctionExpression'])";
 const anyFunction = `:matches(${topLevelFunction}, ${topLevelArrow})`;
 
+const anchorTag = {
+  selector: "JSXOpeningElement[name.name='a']",
+  message: "Pakai Link dari next/link, bukan <a>.",
+};
+
 const eslintConfig = defineConfig([
   ...nextVitals,
   ...nextTs,
@@ -23,6 +28,7 @@ const eslintConfig = defineConfig([
           selector: `Program > ${topLevelFunction} ~ ${topLevelFunction}`,
           message: "Satu file hanya boleh berisi satu fungsi.",
         },
+        anchorTag,
       ],
       "@typescript-eslint/no-empty-object-type": [
         "error",
@@ -45,6 +51,7 @@ const eslintConfig = defineConfig([
           selector: `Program > ${anyFunction} ~ ${anyFunction}`,
           message: "Satu file hanya boleh berisi satu fungsi.",
         },
+        anchorTag,
       ],
     },
   },

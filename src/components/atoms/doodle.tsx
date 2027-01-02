@@ -26,7 +26,6 @@ interface DoodleProps {
   className?: string;
 }
 
-/** Adegan Open Doodles di lingkaran kuning. Kulitnya tembus, jadi latar kuningnya wajib ada. */
 export default function Doodle({ name, className }: DoodleProps) {
   return (
     <Image

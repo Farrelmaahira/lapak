@@ -1,14 +1,17 @@
 import type { Metadata } from "next";
+import { Suspense } from "react";
 import PageTemplate from "@/components/templates/page-template";
-import SalesOverview from "@/features/sales/components/sales-overview";
-import getSales from "@/features/sales/server/sales.service";
+import SalesSection from "@/features/sales/components/sales-section";
+import SalesSkeleton from "@/features/sales/components/sales-skeleton";
 
 export const metadata: Metadata = { title: "Jualan" };
 
-export default async function SalesPage() {
+export default function SalesPage() {
   return (
     <PageTemplate page="sales">
-      <SalesOverview sales={await getSales()} />
+      <Suspense fallback={<SalesSkeleton />}>
+        <SalesSection />
+      </Suspense>
     </PageTemplate>
   );
 }

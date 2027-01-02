@@ -1,0 +1,8 @@
+.env*
+.git
+.mail
+.next
+generated
+gridshift
+node_modules
+*.tsbuildinfo

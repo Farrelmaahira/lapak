@@ -2,7 +2,7 @@ import type { Sale } from "@/features/sales/schema";
 
 const recentSales: Sale[] = [
   {
-    id: "TRX-1247",
+    id: "TRX-1248",
     time: "2026-12-31T20:42:00+07:00",
     items: "2 Kopi Susu Senja, 1 Roti Bakar",
     method: "QRIS",
@@ -10,7 +10,7 @@ const recentSales: Sale[] = [
     isPbjt: true,
   },
   {
-    id: "TRX-1246",
+    id: "TRX-1247",
     time: "2026-12-31T20:15:00+07:00",
     items: "1 Tumbler Senja",
     method: "Transfer",

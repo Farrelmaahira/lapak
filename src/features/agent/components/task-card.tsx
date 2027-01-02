@@ -19,7 +19,7 @@ interface TaskCardProps {
 }
 
 export default function TaskCard({ task }: TaskCardProps) {
-  const { id, title, detail, reason, steps, amount } = task;
+  const { id, title, detail, reason, steps, amount, action } = task;
   const { decide, isPending } = useApproveTask(task);
   return (
     <Card>
@@ -32,18 +32,43 @@ export default function TaskCard({ task }: TaskCardProps) {
       </CardHeader>
       <CardContent className="flex flex-1 flex-col justify-end gap-4">
         {amount !== undefined && (
-          <p className="text-3xl font-semibold tabular-nums">{formatRupiah(amount)}</p>
+          <p className="text-3xl font-semibold tabular-nums">
+            {formatRupiah(amount)}
+          </p>
         )}
         <div className="flex flex-wrap gap-2">
-          <Button disabled={isPending} onClick={() => decide({ kind: "approved" })}>
-            Setujui
-          </Button>
+          {action?.kind === "pbjtStatus" ? (
+            [action.isPbjt, !action.isPbjt].map((isPbjt) => (
+              <Button
+                key={String(isPbjt)}
+                variant={isPbjt === action.isPbjt ? "default" : "outline"}
+                disabled={isPending}
+                onClick={() => decide({ kind: "pbjtStatus", isPbjt })}
+              >
+                {isPbjt ? "Kena PBJT" : "Tidak kena PBJT"}
+              </Button>
+            ))
+          ) : (
+            <Button
+              disabled={isPending}
+              onClick={() => decide({ kind: "approved", amount })}
+            >
+              Setujui
+            </Button>
+          )}
           {amount !== undefined && (
-            <Link href={`/tasks/${id}/edit`} className={buttonVariants({ variant: "outline" })}>
+            <Link
+              href={`/tasks/${id}/edit`}
+              className={buttonVariants({ variant: "outline" })}
+            >
               Ubah
             </Link>
           )}
-          <Button variant="ghost" disabled={isPending} onClick={() => decide({ kind: "rejected" })}>
+          <Button
+            variant="ghost"
+            disabled={isPending}
+            onClick={() => decide({ kind: "rejected" })}
+          >
             Tolak
           </Button>
         </div>

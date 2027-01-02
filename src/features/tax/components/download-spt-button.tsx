@@ -15,7 +15,12 @@ export default function DownloadSptButton({ draft }: DownloadSptButtonProps) {
       ...draft.summary.map(({ label, value }) => [label, value]),
       [],
       ["Bulan", "Omzet", "PBJT", "PPh Final"],
-      ...draft.months.map(({ month, omzet, pbjt, pphFinal }) => [month, omzet, pbjt, pphFinal]),
+      ...draft.months.map(({ month, omzet, pbjt, pphFinal }) => [
+        month,
+        omzet,
+        pbjt,
+        pphFinal,
+      ]),
     ]);
   return (
     <Button onClick={download}>

@@ -1,16 +1,17 @@
 import { z } from "zod";
+import { identityStepSchema } from "@/features/auth/schema";
+import { stepSchemas } from "@/features/onboarding/schema";
 
-export const BUSINESS_TYPES = ["Kafe", "Warung makan", "Katering", "Toko"] as const;
+const { name, fnbType } = stepSchemas.identity.shape;
+const { provinceId, cityId } = stepSchemas.location.shape;
 
-export const businessInputSchema = z.object({
-  name: z.string().trim().min(1, "Nama usaha wajib diisi"),
-  owner: z.string().trim().min(1, "Nama pemilik wajib diisi"),
-  type: z.enum(BUSINESS_TYPES, "Pilih jenis usaha"),
-  city: z.string().trim().min(1, "Kota wajib diisi"),
-  npwp: z
-    .string()
-    .trim()
-    .regex(/^(\d{15,16})?$/, "NPWP berisi 15 atau 16 angka, tanpa titik"),
+export const businessInputSchema = z.strictObject({
+  name,
+  owner: identityStepSchema.shape.name,
+  type: fnbType,
+  provinceId,
+  cityId,
+  npwp: stepSchemas.tax.shape.npwp,
   pbjtRate: z.number("Tarif harus angka").min(0, "Minimal 0").max(100, "Maksimal 100"),
 });
 
@@ -22,4 +23,4 @@ export const businessFormSchema = businessInputSchema.extend({
     .pipe(businessInputSchema.shape.pbjtRate),
 });
 
-export type Business = z.output<typeof businessInputSchema>;
+export type BusinessInput = z.output<typeof businessInputSchema>;

@@ -1,6 +1,9 @@
 import type { Metadata } from "next";
 import MarketingTemplate from "@/components/templates/marketing-template";
 import agentTasks from "@/dummy/agent-tasks";
+import business from "@/dummy/business";
+import products from "@/dummy/products";
+import salesRecords from "@/dummy/sales";
 import ClosingSection from "@/features/landing/components/closing-section";
 import ControlSection from "@/features/landing/components/control-section";
 import FaqSection from "@/features/landing/components/faq-section";
@@ -14,7 +17,8 @@ import SiteFooter from "@/features/landing/components/site-footer";
 import SiteHeader from "@/features/landing/components/site-header";
 import WorkflowSection from "@/features/landing/components/workflow-section";
 import faqs from "@/features/landing/data/faqs";
-import getSales from "@/features/sales/server/sales.service";
+import buildSales from "@/features/sales/server/build-sales";
+import buildTaxMonths from "@/features/tax/server/build-tax-months";
 import getTax from "@/features/tax/server/tax.service";
 
 const title = "LAPAK | Laporan Pajak dan Kasir";
@@ -47,7 +51,8 @@ const faqJsonLd = {
 };
 
 export default async function LandingPage() {
-  const [sales, tax] = await Promise.all([getSales(), getTax()]);
+  const sales = buildSales(salesRecords);
+  const tax = await getTax(buildTaxMonths(products, business));
   return (
     <MarketingTemplate header={<SiteHeader />} footer={<SiteFooter />}>
       <div className="relative">

@@ -11,6 +11,7 @@ const agentTasks: AgentTask[] = [
     reason: pphFinal.reason,
     steps: pphFinal.steps,
     amount: pphFinal.amount,
+    action: { kind: "tax", tax: "pphFinal", month: "Des" },
   },
   {
     id: "TGS-32",
@@ -19,13 +20,15 @@ const agentTasks: AgentTask[] = [
     reason: pbjt.reason,
     steps: pbjt.steps,
     amount: pbjt.amount,
+    action: { kind: "tax", tax: "pbjt", month: "Des" },
   },
   {
     id: "TGS-33",
-    title: "Lengkapi 3 transaksi",
-    detail: "Tandai sebagai tunai",
+    title: "Gabungkan 2 transaksi dobel",
+    detail: "TRX-1245 dan TRX-1246",
     reason:
-      "Ada 3 transaksi tanggal 18 Desember tanpa cara bayar. Jumlahnya cocok dengan uang tunai di laci hari itu.",
+      "Isi, total, dan cara bayarnya sama persis, dan waktunya cuma beda 1 menit.",
+    action: { kind: "duplicate", saleId: "TRX-1246" },
   },
 ];
 

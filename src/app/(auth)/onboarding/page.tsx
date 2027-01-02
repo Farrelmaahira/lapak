@@ -4,10 +4,10 @@ import OnboardingGate from "@/features/onboarding/components/onboarding-gate";
 
 export const metadata: Metadata = { title: "Data usaha" };
 
-export default function OnboardingPage({ searchParams }: PageProps<"/onboarding">) {
+export default function OnboardingPage() {
   return (
     <Suspense>
-      <OnboardingGate searchParams={searchParams} />
+      <OnboardingGate />
     </Suspense>
   );
 }

@@ -3,27 +3,26 @@ import { Suspense } from "react";
 import PageTemplate from "@/components/templates/page-template";
 import TaskListSkeleton from "@/features/agent/components/task-list-skeleton";
 import TaskSection from "@/features/agent/components/task-section";
-import HomeSales from "@/features/home/components/home-sales";
-import HomeStats from "@/features/home/components/home-stats";
-import getSales from "@/features/sales/server/sales.service";
-import getTax from "@/features/tax/server/tax.service";
+import HomeSalesSection from "@/features/home/components/home-sales-section";
+import HomeSalesSkeleton from "@/features/home/components/home-sales-skeleton";
+import HomeStatsSection from "@/features/home/components/home-stats-section";
+import HomeStatsSkeleton from "@/features/home/components/home-stats-skeleton";
 
 export const metadata: Metadata = { title: "Beranda" };
 
-export default async function HomePage() {
-  const [sales, tax] = await Promise.all([getSales(), getTax()]);
+export default function HomePage() {
   return (
     <PageTemplate page="home">
-      <HomeStats
-        sales={sales.summary}
-        taxDue={tax.pphFinal.amount + tax.pbjt.amount}
-        taxPeriod={tax.pphFinal.period}
-      />
+      <Suspense fallback={<HomeStatsSkeleton />}>
+        <HomeStatsSection />
+      </Suspense>
       <h2 className="text-xl font-semibold">Perlu kamu putusin</h2>
       <Suspense fallback={<TaskListSkeleton />}>
         <TaskSection />
       </Suspense>
-      <HomeSales sales={sales} />
+      <Suspense fallback={<HomeSalesSkeleton />}>
+        <HomeSalesSection />
+      </Suspense>
     </PageTemplate>
   );
 }

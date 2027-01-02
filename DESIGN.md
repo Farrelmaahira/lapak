@@ -53,7 +53,7 @@ Landing page ini memperluas identitas dashboard. Token warna, font, radius, dan 
 - Panel (`auth-showcase.tsx`): foto resto digelapkan (`public/photos/resto.jpg`, Unsplash), logo putih di kiri atas, badge Bendahara di kanan atas, tangan memegang HP dari hero, judul besar di bawah. Di bawah `lg` panel pindah ke atas form tanpa tangan, selebar layar, dan lembar putih form naik menimpa foto dengan sudut atas membulat.
 - Judul polos tanpa blok highlight.
 - Kolom isian abu tanpa garis, tombol hitam selebar form. Galat tampil di form, bukan toast.
-- Form panjang memakai `features/wizard`: paling banyak tiga isian per langkah, bilah kuning untuk kemajuan. Langkah legalitas hanya muncul untuk badan usaha.
+- Form panjang memakai `features/wizard`: paling banyak tiga isian per langkah, bilah kuning untuk kemajuan.
 - Keadaan kosong dan pesan selesai memakai `illustrated-message.tsx`: adegan di lingkaran kuning, judul besar di tengah, penjelasan di bawahnya. Toast memakai susunan yang sama, lebih besar, dan muncul di tengah layar. Pilih adegan yang cocok dengan pesannya, misalnya `unboxing` untuk daftar kosong dan `clumsy` untuk gagal.
 
 ## Batas klaim

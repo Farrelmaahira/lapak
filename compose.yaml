@@ -1,0 +1,47 @@
+name: lapak
+
+services:
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: lapak
+    ports:
+      - 127.0.0.1:5432:5432
+    volumes:
+      - db:/var/lib/postgresql/data
+    healthcheck:
+      test: pg_isready -U postgres -d lapak -h 127.0.0.1
+      interval: 3s
+      retries: 20
+
+  migrate:
+    build:
+      context: .
+      target: deps
+    command: npx prisma migrate deploy
+    environment:
+      DATABASE_URL: postgresql://postgres:postgres@db:5432/lapak
+    depends_on:
+      db:
+        condition: service_healthy
+
+  app:
+    build:
+      context: .
+      args:
+        BETTER_AUTH_URL: ${BETTER_AUTH_URL:-http://localhost:3000}
+    restart: unless-stopped
+    ports:
+      - 127.0.0.1:3000:3000
+    env_file: .env
+    environment:
+      DATABASE_URL: postgresql://postgres:postgres@db:5432/lapak
+      BETTER_AUTH_SECRET: ${BETTER_AUTH_SECRET:?isi dulu di .env}
+      BETTER_AUTH_URL: ${BETTER_AUTH_URL:-http://localhost:3000}
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+
+volumes:
+  db:
