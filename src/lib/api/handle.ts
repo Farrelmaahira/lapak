@@ -20,7 +20,7 @@ export default function handle<Context>(
           { status: error.status },
         );
       }
-      console.error(error);
+      console.error(`${request.method} ${new URL(request.url).pathname}`, error);
       return Response.json(
         { error: { message: "Server bermasalah, coba lagi" } },
         { status: 500 },

@@ -16,6 +16,13 @@ const pages = {
     description: "Cek jualan hari ini dan hal yang perlu kamu putusin.",
     icon: "dashboard",
   },
+  cashier: {
+    href: "/cashier",
+    menu: "Kasir",
+    title: "Mau jual apa?",
+    description: "Ketuk dagangannya, pilih cara bayar, lalu simpan.",
+    icon: "cashier",
+  },
   sales: {
     href: "/sales",
     menu: "Jualan",

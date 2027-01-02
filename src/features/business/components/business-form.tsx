@@ -1,5 +1,6 @@
 "use client";
 
+import DigitsField from "@/components/molecules/digits-field";
 import FormActions from "@/components/molecules/form-actions";
 import SectionCard from "@/components/molecules/section-card";
 import SelectField from "@/components/molecules/select-field";
@@ -43,11 +44,11 @@ export default function BusinessForm({ business }: BusinessFormProps) {
             defaultValue={business.type}
             errors={errors.type}
           />
-          <TextField
+          <DigitsField
             name="npwp"
             label="NPWP"
+            maxDigits={16}
             hint="Boleh kosong. Baru wajib sebelum draf SPT disusun."
-            inputMode="numeric"
             defaultValue={business.npwp}
             errors={errors.npwp}
           />

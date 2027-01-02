@@ -1,10 +1,12 @@
 import { expect, test, vi } from "vitest";
+import getSales from "@/features/sales/server/sales.service";
 import getSession from "@/lib/auth/get-session";
 import { GET as getBusiness, PUT as putBusiness } from "./business/route";
 import { DELETE as deleteChat, PUT as putChat } from "./chats/[id]/route";
 import { POST as postOnboarding } from "./onboarding/route";
 import { DELETE, GET, PUT } from "./products/[id]/route";
 import { GET as LIST, POST } from "./products/route";
+import { POST as SELL } from "./sales/route";
 
 vi.mock("@/lib/auth/get-session", () => ({
   default: vi.fn(() => ({ user: { id: "USR-1" } })),
@@ -53,9 +55,43 @@ test("semua API usaha menolak permintaan tanpa login", async () => {
     () => postOnboarding(send({}), {}),
     () => putChat(send({ title: "Pajak" }), at("a")),
     () => deleteChat(send({}), at("a")),
+    () => SELL(send({}), {}),
   ];
   for (const request of requests) {
     vi.mocked(getSession).mockResolvedValueOnce(null);
     expect((await request()).status).toBe(401);
   }
+});
+
+test("total penjualan dihitung server dan masuk rekap", async () => {
+  const before = (await getSales()).recent.length;
+  const items = [
+    { productId: "PRD-2", qty: 3 },
+    { productId: "PRD-3", qty: 1 },
+  ];
+  const response = await SELL(send({ method: "Tunai", items }), {});
+  expect(response.status).toBe(201);
+  const { data } = await response.json();
+  expect(data).toMatchObject({
+    items: "3 Nasi Goreng, 1 Biji Kopi 200 gr",
+    total: 181_000,
+    isPbjt: true,
+  });
+  expect((await getSales()).recent[0]).toEqual(data);
+  expect((await getSales()).recent).toHaveLength(before + 1);
+});
+
+test("penjualan yang tidak lengkap atau membawa harga sendiri ditolak", async () => {
+  const before = (await getSales()).recent.length;
+  const item = { productId: "PRD-1", qty: 1 };
+  const bodies = [
+    { items: [item] },
+    { method: "QRIS", items: [] },
+    { method: "QRIS", items: [{ ...item, qty: 0 }] },
+    { method: "QRIS", items: [{ ...item, qty: 1.5 }] },
+    { method: "QRIS", items: [{ ...item, price: 1 }] },
+    { method: "QRIS", items: [item, { productId: "PRD-tidak-ada", qty: 1 }] },
+  ];
+  for (const body of bodies) expect((await SELL(send(body), {})).status).toBe(422);
+  expect((await getSales()).recent).toHaveLength(before);
 });

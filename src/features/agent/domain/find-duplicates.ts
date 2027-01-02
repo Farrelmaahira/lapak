@@ -4,7 +4,7 @@ const WINDOW_MS = 2 * 60 * 1000;
 
 export default function findDuplicates(sales: Sale[]): [Sale, Sale][] {
   const sorted = sales
-    .filter(({ isDuplicate }) => !isDuplicate)
+    .filter(({ isDuplicate, isDateOnly }) => !isDuplicate && !isDateOnly)
     .toSorted((a, b) => Date.parse(a.time) - Date.parse(b.time));
   return sorted.flatMap((sale, index): [Sale, Sale][] => {
     const twin = sorted

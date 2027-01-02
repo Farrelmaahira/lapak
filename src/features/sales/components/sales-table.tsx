@@ -5,6 +5,7 @@ import TableHead from "@/components/ui/table/table-head";
 import TableRow from "@/components/ui/table/table-row";
 import formatRupiah from "@/lib/format";
 import formatDate from "@/lib/format-date";
+import formatLongDate from "@/lib/format-long-date";
 import type { Sale } from "../schema";
 
 interface SalesTableProps {
@@ -23,9 +24,9 @@ export default function SalesTable({ sales }: SalesTableProps) {
           <TableHead className="text-right">Total</TableHead>
         </TableRow>
       }
-      rows={sales.map(({ id, time, items, method, total, isPbjt, isDuplicate }) => (
+      rows={sales.map(({ id, time, items, method, total, isPbjt, isDuplicate, isDateOnly }) => (
         <TableRow key={id}>
-          <TableCell>{formatDate(time)}</TableCell>
+          <TableCell>{isDateOnly ? formatLongDate(time.slice(0, 10)) : formatDate(time)}</TableCell>
           <TableCell className="font-medium">
             {isDuplicate && (
               <StatusBadge tone="warning" className="mr-3">
